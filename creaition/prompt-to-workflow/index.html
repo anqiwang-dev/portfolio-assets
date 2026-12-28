@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .link{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke 200ms ease}
 .link.drawn{stroke-dashoffset:0;transition:stroke-dashoffset 260ms var(--ease),stroke 200ms ease}
 .link.instant{transition:stroke 200ms ease}
+.link.drawn.quick{transition:stroke-dashoffset 220ms var(--ease),stroke 200ms ease}
 .link.on{stroke:var(--ai)}
 .port{fill:#fff;stroke:var(--muted);stroke-width:1.5;opacity:0;transition:opacity 120ms ease,stroke 200ms ease}
 .port.drawn{opacity:1}
@@ -71,8 +72,47 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .x{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:999px;display:none;place-items:center;transition:background 120ms ease}
 .x:hover{background:var(--wash)}
 .x:active{transform:scale(.96)}
-.editing .step .x{display:grid}
+.editing .card:not(.keep) .x{display:grid}
 .editing .step .hd{padding-right:24px}
+
+/* campaign inputs (one card per product) */
+.prod{width:80px}
+.prod .hd{display:flex;align-items:center;height:24px;padding:0 8px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod .thumb{width:100%;height:72px;overflow:hidden;border-radius:0 0 11px 11px;background:#e6e6e6}
+.prod .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.prod .x{top:30px;right:6px;background:var(--card);border:1px solid var(--border)}
+.prod .x:hover{background:color-mix(in srgb,#000 6%,#fff)}
+
+/* compact steps for branching flows */
+.mini{width:132px;padding:10px 12px 11px}
+.mini .t{font-size:13px;font-weight:600;line-height:1.25}
+.mini .m{margin-top:4px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .sug{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.mini .sug .ic{color:var(--ai)}
+.mini .x{top:6px;right:6px}
+.editing .mini .t{padding-right:22px}
+
+/* edit: output dot, link hit area, remove-link pill */
+.dot{position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;padding:0;border-radius:999px;border:1px solid var(--muted);background:var(--card);
+  display:none;z-index:2;transition:background 120ms ease,border-color 120ms ease}
+.dot::before{content:'';position:absolute;inset:-9px;border-radius:999px}
+.editing .dot{display:block}
+.dot:hover,.dot.on{background:var(--fg);border-color:var(--fg)}
+.lk{transition:opacity 120ms ease}
+.lk.gone{opacity:0}
+.hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:none}
+.editing .hit{pointer-events:stroke;cursor:pointer}
+.editing .lk:hover .link,.link.sel{stroke:var(--fg)}
+.link.ai,.port.ai{stroke:var(--ai)}
+.temp{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-dasharray:4 4;pointer-events:none}
+.connecting .card{cursor:crosshair}
+.connecting .card:hover,.card.src{border-color:var(--fg)}
+.linkx{position:absolute;left:0;top:0;z-index:3;height:28px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow);
+  font-size:12px;font-weight:500;line-height:1;display:none;align-items:center;gap:4px;transform:translate(-50%,-50%);white-space:nowrap}
+.linkx.in{display:inline-flex}
+.linkx:hover{background:color-mix(in srgb,#000 6%,#fff)}
+.status .txt b{font-weight:600}
+.status .quiet .ic{color:var(--muted)}
 
 /* empty state */
 .empty{position:absolute;left:var(--cx,50%);top:var(--cy,45%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
@@ -119,6 +159,17 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .psave .v{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:500;min-width:0}
 .psave .v span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet .psave{display:none}
+.plan.camp .pstart{display:none}
+.plan.dense{gap:12px}
+.plan.dense .psteps{gap:8px;line-height:1.3}
+@media (max-height:640px){.plan.dense .psave{display:none}}
+.plan.saved .pbtns{flex-direction:row}
+.plan.saved .pbtns .btn{flex:1 1 0;padding:0 12px}
+.plan.editing .psub{display:none}
+.plan.dense.editing .psave{display:none}
+.pnote .wide{flex-basis:100%}
+.plan.editing .pbtns{flex-direction:row}
+.plan.editing .pbtns .btn{flex:1 1 0;padding:0 12px}
 
 .btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:transparent;font-size:13px;font-weight:500;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
@@ -127,6 +178,11 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .btn:active{transform:scale(.98)}
 .btn.ai{background:var(--ai);border-color:var(--ai);color:#fff}
 .btn.ai:hover{background:var(--ai-h);border-color:var(--ai-h)}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.btn.primary:hover{background:#262626;border-color:#262626}
+.btn.pressed{transform:scale(.98);background:var(--wash)}
+.btn.ai.pressed{background:var(--ai-h)}
+.btn.primary.pressed{background:#262626}
 .btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
 .btn.busy{pointer-events:none}
 .btn.done{pointer-events:none}
@@ -166,9 +222,15 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .sheet .field{height:44px}
 .sheet .att,.sheet .send{width:32px;height:32px}
 .sheet.has-flow .chips{display:none}
+.sheet.has-flow.editing .chips{display:flex}
+.side .chips{flex-wrap:wrap;justify-content:center;row-gap:8px}
+.att .milo{display:none;width:16px;height:auto;color:var(--bg)}
+.agent .att{background:var(--fg);display:grid;place-items:center}
+.agent .att img{display:none}
+.agent .att .milo{display:block}
 
 @media (prefers-reduced-motion:reduce){
-  .card,.world,.world.cam,.plan,.dock,.link.drawn{transition:none!important}
+  .card,.world,.world.cam,.plan,.dock,.link.drawn,.lk,.btn{transition:none!important}
 }
 </style>
 </head>
@@ -191,9 +253,10 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
     </div>
 
     <div class="status" id="status" role="status" aria-live="polite"></div>
+    <button class="linkx" id="linkx" type="button" aria-label="remove link"></button>
 
     <aside class="plan" id="plan" aria-label="review the plan">
-      <div class="ph"><span id="ph-ic"></span><h2>review the plan</h2></div>
+      <div class="ph"><span id="ph-ic"></span><h2 id="ph-title">review the plan</h2></div>
       <p class="psub" id="psub"></p>
       <div class="pstart">
         <span class="pthumb"><img id="pimg" alt="start image"></span>
@@ -212,7 +275,7 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
     <form class="dock" id="dock" autocomplete="off">
       <div class="chips" id="chips" aria-label="examples"></div>
       <div class="field" id="field">
-        <span class="att" title="selected image"><img id="att" alt="selected image"></span>
+        <span class="att" id="attw" title="selected image"><img id="att" alt="selected image"><svg class="milo" viewBox="110 112 120 116" aria-hidden="true"><path fill="currentColor" d="M117.87,220h27.4v-8.85h-17.91v-82.3h17.91v-8.85h-27.4v100ZM194.73,128.85h17.8v82.3h-17.8v8.85h27.4v-100h-27.4v8.85Z"/></svg></span>
         <input id="q" type="text" placeholder="describe a workflow…" aria-label="describe a workflow" spellcheck="false">
         <button class="send idle" id="send" type="submit" aria-label="draw workflow"></button>
       </div>
@@ -231,12 +294,24 @@ const IMG = {
   look:     { src: ASSET + 'wf-b-start.webp',   noun: 'look',    w: 124, h: 200, full: 'transform:scale(1.03);transform-origin:50% 20%', mini: 'transform:scale(1.6);transform-origin:50% 22%' },
   espresso: { src: ASSET + 'lab-original.webp', noun: 'machine', w: 200, h: 148, full: '', mini: 'object-position:60% 50%' },
   suit:     { src: ASSET + 'wf-a-start.webp',   noun: 'look',    w: 124, h: 200, full: 'transform:scale(1.03);transform-origin:50% 20%', mini: 'transform:scale(1.6);transform-origin:50% 22%' },
+  campaign: { src: 'img/espresso.webp',         noun: 'products', w: 80, h: 72, full: '', mini: '' },
 };
+// campaign inputs: her own product renders, cropped square from the case-study clips (img/)
+const PRODUCTS = [
+  { key: 'espresso', name: 'espresso machine', label: 'espresso', keys: ['espresso', 'coffee', 'machine'] },
+  { key: 'vacuum',   name: 'robot vacuum',     label: 'vacuum',   keys: ['vacuum', 'robot'] },
+  { key: 'sneaker',  name: 'sneaker',          label: 'sneaker',  keys: ['sneaker', 'sneakers', 'shoe', 'shoes', 'runner'] },
+  { key: 'chair',    name: 'lounge chair',     label: 'chair',    keys: ['chair', 'lounge', 'armchair'] },
+  { key: 'backpack', name: 'backpack',         label: 'backpack', keys: ['backpack', 'bag'] },
+].map(p => Object.assign(p, { src: 'img/' + p.key + '.webp' }));
 const EXAMPLES = [
   { chip: 'leather jacket film',  prompt: 'turn the jacket brown leather, then make a 5-second film',    img: 'look' },
   { chip: '3 espresso colorways', prompt: 'make 3 colorways of this espresso machine for a spring launch', img: 'espresso' },
   { chip: 'studio background',    prompt: 'remove the background, then put it on a beige studio set',    img: 'suit' },
+  { chip: 'spring campaign',      prompt: 'make a campaign for 5 of our products for the spring show, with different views and people holding them', img: 'campaign' },
 ];
+const CHIP_ORDER = [3, 0, 1, 2];
+const DEMO_EX = 3, DEMO_EDIT = 'add a close-up of the texture';
 
 /* ---------- icons (phosphor-style, 1.5 stroke) ---------- */
 const P = {
@@ -249,6 +324,7 @@ const P = {
 };
 const ic = (n, s = 16) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const plural = (k, one, many) => `${k} ${k === 1 ? one : (many || one + 's')}`;
 
 /* ---------- parser: prompt -> steps ---------- */
 const NUM = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, fifteen:15, twenty:20, thirty:30 };
@@ -399,31 +475,241 @@ function pickImage(text, fallback) {
   return fallback;
 }
 
+/* ---------- campaign prompts -> branching workflow ---------- */
+const PRODUCTS_RE = new RegExp(NUMW + '\\s+(?:of\\s+)?(?:our\\s+|the\\s+|my\\s+|these\\s+|those\\s+)?products\\b');
+const isCampaign = t => /\bcampaign\b/.test(t)
+  || /\b(?:people|person|models?|hands?)\s+(?:are\s+)?holding\b|\bheld by\b/.test(t)
+  || PRODUCTS_RE.test(t);
+
+const VIEWS = {
+  front:           { title: 'front view', short: 'front', meta: 'eye level' },
+  side:            { title: 'side view',  short: 'side',  meta: 'profile · 90°' },
+  'three-quarter': { title: '3/4 view',   short: '3/4',   meta: 'three-quarter' },
+  back:            { title: 'back view',  short: 'back',  meta: 'rear · 180°' },
+  top:             { title: 'top view',   short: 'top',   meta: 'overhead' },
+};
+const viewNode  = v => Object.assign({ id: 'v-' + v, type: 'view', view: v, group: 'shot', minL: 2, say: 'the ' + VIEWS[v].title, addSay: 'a ' + VIEWS[v].title }, VIEWS[v]);
+const closeNode = () => ({ id: 'close', type: 'closeup', title: 'texture close-up', short: 'close-up', meta: 'macro · material', group: 'shot', minL: 2, say: 'the texture close-up', addSay: 'a texture close-up' });
+const modelNode = () => ({ id: 'model', type: 'model', title: 'held by a model', short: 'model', meta: 'hands + product', group: 'shot', minL: 2, say: 'the model shots', addSay: 'model shots' });
+const filmNode  = sug => ({ id: 'film', type: 'film', title: '5-second film', short: 'film', meta: 'turntable · 9:16', suggested: !!sug, minL: 4, say: 'the film', addSay: 'a 5-second film' });
+
+function campaignSpec(text) {
+  const t = text.toLowerCase();
+  const m = t.match(PRODUCTS_RE);
+  const asked = m ? toNum(m[1]) : 5;
+  const count = Math.max(1, Math.min(PRODUCTS.length, asked || 5));
+  const V = [];
+  if (/\bfront\b/.test(t)) V.push('front');
+  if (/\bside\b|\bprofile\b/.test(t)) V.push('side');
+  if (/three-?quarter|3\/4/.test(t)) V.push('three-quarter');
+  if (/\bback\b|\brear\b/.test(t)) V.push('back');
+  if (/\btop\b|\boverhead\b/.test(t)) V.push('top');
+  const ratios = [...new Set(t.match(/\b(4:5|9:16|16:9|1:1)\b/g) || [])];
+  return {
+    asked, count,
+    views: V.length ? V : ['front', 'side', 'three-quarter'],
+    model: /\b(people|person|models?|hands?|holding|held|wearing|lifestyle)\b/.test(t),
+    closeup: /close-?\s?up|texture|detail|macro/.test(t),
+    season: (t.match(/\b(spring|summer|fall|autumn|winter|holiday)\b/) || [])[1] || 'studio',
+    ratios: ratios.length ? ratios : ['4:5', '9:16', '16:9'],
+    film: /\b(film|video|clip|reel|motion)\b/.test(t),
+  };
+}
+
+function campaignFlow(text) {
+  const sp = campaignSpec(text), N = [], E = [];
+  const add = o => (N.push(o), o);
+  const prods = PRODUCTS.slice(0, sp.count).map((p, i) => add({ id: 'p' + i, type: 'product', title: p.name, short: p.label, product: p, minL: 0, say: 'the ' + p.name }));
+  add({ id: 'cut', type: 'cutout', title: 'remove background', short: 'cutout', meta: 'transparent png', minL: 1, say: 'the cutouts' });
+  const shots = sp.views.map(v => add(viewNode(v)));
+  if (sp.closeup) shots.push(add(closeNode()));
+  if (sp.model) shots.push(add(modelNode()));
+  add({ id: 'set', type: 'set', title: sp.season + ' set', short: sp.season + ' set', meta: 'soft daylight', minL: 3, say: 'the ' + sp.season + ' set' });
+  add({ id: 'lay', type: 'layouts', title: 'campaign layouts', short: 'layouts', ratios: sp.ratios.slice(), minL: 4, say: 'the layouts' });
+  add(filmNode(!sp.film));
+  add({ id: 'board', type: 'board', title: 'place on board', short: 'board', meta: 'grid · by product', minL: 5, say: 'the board' });
+  prods.forEach(p => E.push([p.id, 'cut']));
+  shots.forEach(s => E.push(['cut', s.id], [s.id, 'set']));
+  E.push(['set', 'lay'], ['set', 'film'], ['lay', 'board'], ['film', 'board']);
+  return { kind: 'campaign', img: 'campaign', prompt: text, asked: sp.asked, nodes: N, pairs: E };
+}
+
+function chainFlow(text, img, steps) {
+  const N = [{ id: 'start', type: 'start', title: 'start image', short: IMG[img].noun, minL: 0, say: 'the start image' }];
+  steps.forEach((s, i) => N.push(Object.assign({ id: 's' + i, minL: i + 1 }, s)));
+  return { kind: 'chain', img, prompt: text, nodes: N, pairs: N.slice(1).map((n, i) => [N[i].id, n.id]) };
+}
+
 /* ---------- dom ---------- */
 const $ = id => document.getElementById(id);
 const app = $('app'), board = $('board'), world = $('world'), svg = $('links');
 const statusEl = $('status'), plan = $('plan'), dock = $('dock'), field = $('field'), input = $('q');
-const sendBtn = $('send'), editBtn = $('edit'), runBtn = $('run'), zoomEl = $('zoom');
+const sendBtn = $('send'), editBtn = $('edit'), runBtn = $('run'), zoomEl = $('zoom'), linkx = $('linkx');
 const SVGNS = 'http://www.w3.org/2000/svg';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 sendBtn.innerHTML = ic('up', 18);
-$('ph-ic').innerHTML = ic('sparkle', 16);
 $('pname-ic').innerHTML = ic('flow', 14);
-$('chips').innerHTML = EXAMPLES.map((e, i) => `<button type="button" class="chip" data-i="${i}" title="${esc(e.prompt)}">${esc(e.chip)}</button>`).join('');
+linkx.innerHTML = `${ic('x', 14)}remove link`;
 
 let attached = 'look';
 function setAttached(k) { attached = k; $('att').src = IMG[k].src; $('att').style.cssText = IMG[k].mini; }
 setAttached('look');
 
 /* ---------- state ---------- */
-let flow = null;          // { img, steps, cards:[el], links:[{path,a,b}], pos }
+let flow = null;          // { kind, img, prompt, nodes:[{id,type,title,short,el,…}], edges:[{a,b,L}], pos, shown }
 let editing = false, running = false, saved = false;
-let buildTimers = [];
+let buildTimers = [], editTimers = [];
+let cam = { tx: 0, ty: 0, s: 1 };
+let connectFrom = null, selEdge = null, tempPath = null, pointerW = null;
+const hitMap = new WeakMap();
 const laterB = (fn, ms) => buildTimers.push(setTimeout(fn, ms));
-const clearBuild = () => { buildTimers.forEach(clearTimeout); buildTimers = []; };
+const laterE = (fn, ms) => editTimers.push(setTimeout(fn, ms));
+const clearBuild = () => { buildTimers.forEach(clearTimeout); buildTimers = []; editTimers.forEach(clearTimeout); editTimers = []; };
 
-const flowName = () => [IMG[flow.img].noun].concat(flow.steps.map(s => s.short)).join(' \u2192 ');
+/* ---------- graph ---------- */
+const byId = id => flow.nodes.find(n => n.id === id);
+const preds = id => flow.edges.filter(e => e.b === id).map(e => e.a);
+const succs = id => flow.edges.filter(e => e.a === id).map(e => e.b);
+const hasEdge = (a, b) => flow.edges.some(e => e.a === a && e.b === b);
+const isInput = n => n.type === 'start' || n.type === 'product';
+const steps = () => flow.nodes.filter(n => !isInput(n));
+function reaches(a, b) {
+  const seen = new Set(), st = [a];
+  while (st.length) {
+    const x = st.pop();
+    if (x === b) return true;
+    if (seen.has(x)) continue;
+    seen.add(x); succs(x).forEach(y => st.push(y));
+  }
+  return false;
+}
+function topo() {
+  const indeg = new Map(flow.nodes.map(n => [n.id, 0]));
+  flow.edges.forEach(e => indeg.set(e.b, indeg.get(e.b) + 1));
+  const out = [], done = new Set();
+  while (out.length < flow.nodes.length) {
+    const n = flow.nodes.find(m => !done.has(m.id) && indeg.get(m.id) === 0);
+    if (!n) { flow.nodes.forEach(m => { if (!done.has(m.id)) { done.add(m.id); out.push(m); } }); break; }
+    done.add(n.id); out.push(n);
+    succs(n.id).forEach(s => indeg.set(s, indeg.get(s) - 1));
+  }
+  return out;
+}
+// layer = longest path from an input, never left of the node's own column; empty columns close up
+function layers() {
+  const raw = {};
+  topo().forEach(n => { raw[n.id] = preds(n.id).reduce((m, p) => Math.max(m, (raw[p] || 0) + 1), n.minL || 0); });
+  const used = [...new Set(Object.values(raw))].sort((a, b) => a - b);
+  const L = {};
+  for (const k in raw) L[k] = used.indexOf(raw[k]);
+  return { raw, L, count: used.length };
+}
+function columns() {
+  const { L, count } = layers();
+  const cols = Array.from({ length: count }, () => []);
+  flow.nodes.forEach(n => cols[L[n.id]].push(n));
+  return cols;
+}
+function isChainShape() {
+  const o = topo();
+  if (flow.edges.length !== o.length - 1) return false;
+  for (let i = 1; i < o.length; i++) if (!hasEdge(o[i - 1].id, o[i].id)) return false;
+  return true;
+}
+function addEdge(a, b) {
+  if (a === b || hasEdge(a, b) || reaches(b, a)) return null;
+  const e = { a, b, L: makeLink() };
+  hitMap.set(e.L.hit, e);
+  flow.edges.push(e);
+  return e;
+}
+function dropEdge(e) {
+  if (selEdge === e) deselect();
+  e.L.g.remove();
+  const i = flow.edges.indexOf(e);
+  if (i >= 0) flow.edges.splice(i, 1);
+}
+// drop a node; if a neighbour is left with no input (or no output), bridge it so the flow stays connected
+function removeNode(id) {
+  const P = preds(id), Sx = succs(id), n = byId(id);
+  flow.edges.filter(e => e.a === id || e.b === id).forEach(dropEdge);
+  const added = [];
+  Sx.forEach(s => { if (!preds(s).length) P.forEach(p => { const e = addEdge(p, s); if (e) added.push(e); }); });
+  P.forEach(p => { if (!succs(p).length && byId(p).type !== 'board') Sx.forEach(s => { const e = addEdge(p, s); if (e) added.push(e); }); });
+  flow.nodes.splice(flow.nodes.indexOf(n), 1);
+  n.el.remove();
+  return added;
+}
+
+/* ---------- names, counts, plan ---------- */
+const VERBISH = /^(remove|place|held|make|edit|recolor|new|to|upscale|variations|colorways)\b/;
+const say = n => n.say || (VERBISH.test(n.title) ? `the ${n.short} step` : 'the ' + n.title);
+const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+const addSay = n => n.addSay || (VERBISH.test(n.title) ? an(n.short) + ' step' : an(n.title));
+
+function flowName() {
+  return columns().map(col => {
+    if (col.every(n => n.type === 'start')) return IMG[flow.img].noun;
+    if (col.every(n => n.type === 'product')) return 'products';
+    const parts = [], views = col.filter(n => n.type === 'view');
+    col.forEach(n => {
+      if (isInput(n)) return;
+      if (n.type === 'view') { if (n === views[0]) parts.push(views.length > 1 ? 'views' : n.short + ' view'); }
+      else parts.push(n.short);
+    });
+    return parts.join(' + ');
+  }).filter(Boolean).join(' \u2192 ');
+}
+
+function counts() {
+  const c = {}, ups = {};
+  topo().forEach(n => {
+    const ps = preds(n.id);
+    ups[n.id] = isInput(n) ? new Set([n.id]) : ps.reduce((s, p) => { ups[p].forEach(x => s.add(x)); return s; }, new Set());
+    const inC = ps.reduce((s, p) => s + c[p], 0);
+    const per = (n.rows && (n.rows.find(r => r[0] === 'count') || [])[1]) || 1;
+    n.inC = inC;
+    c[n.id] = isInput(n) ? 1
+      : n.type === 'layouts' ? inC * n.ratios.length
+      : n.type === 'film' ? ups[n.id].size
+      : (n.type === 'colorways' || n.type === 'variations') ? inC * (+per || 1)
+      : inC;
+  });
+  return c;
+}
+const NOUN = { layouts: ['layout', 'layouts'], film: ['film', 'films'], view: ['render', 'renders'], model: ['shot', 'shots'], closeup: ['close-up', 'close-ups'], cutout: ['cutout', 'cutouts'] };
+const nounCount = (n, k) => { const w = NOUN[n.type] || ['image', 'images']; return plural(k, w[0], w[1]); };
+
+function planItems() {
+  if (flow.kind !== 'campaign')
+    return topo().filter(n => !isInput(n)).map(n => ({ title: n.title, tag: n.suggested ? 'suggested' : '', sub: (n.rows || []).map(r => r[1]).join(' · ') }));
+  const c = counts(), items = [];
+  columns().forEach(col => {
+    const views = col.filter(n => n.type === 'view');
+    col.forEach(n => {
+      if (isInput(n)) return;
+      const k = c[n.id], inC = n.inC;
+      if (n.type === 'view') {
+        if (n !== views[0]) return;
+        const V = views.length, Pn = views[0].inC;
+        items.push({ title: V > 1 ? `${V} views` : n.title, tag: V > 1 ? views.map(v => v.short).join(' · ') : '',
+          sub: Pn ? `${plural(Pn, 'product')} × ${plural(V, 'view')} = ${Pn * V}` : 'not connected yet' });
+        return;
+      }
+      let sub;
+      if (!inC) sub = 'not connected yet';
+      else if (n.type === 'cutout') sub = plural(inC, 'product');
+      else if (n.type === 'model' || n.type === 'closeup' || n.type === 'film') sub = `one per product = ${k}`;
+      else if (n.type === 'set') sub = `${plural(inC, 'shot')} on one background`;
+      else if (n.type === 'layouts') sub = `${plural(inC, 'shot')} × ${plural(n.ratios.length, 'ratio')} = ${k}`;
+      else if (n.type === 'board') sub = preds(n.id).filter(p => c[p]).map(p => nounCount(byId(p), c[p])).join(' + ') || 'not connected yet';
+      else sub = plural(k, 'image');
+      items.push({ title: n.title, tag: n.type === 'layouts' ? n.ratios.join(' · ') : n.suggested ? 'suggested' : '', sub });
+    });
+  });
+  return items;
+}
 
 /* ---------- layout ---------- */
 const mode = () => board.clientWidth >= 820 ? 'side' : 'sheet';
@@ -448,92 +734,166 @@ function place() {
   if (m === 'side') {
     dock.style.left = (a.x + a.w / 2) + 'px';
     dock.style.width = Math.min(600, a.w - (flow ? 0 : 16)) + 'px';
+    statusEl.style.maxWidth = Math.max(240, a.w) + 'px';
   } else {
     dock.style.left = (bw / 2) + 'px';
     dock.style.width = (bw - 24) + 'px';
+    statusEl.style.maxWidth = '';
   }
   board.style.setProperty('--cx', (a.x + a.w / 2) + 'px');
   board.style.setProperty('--cy', (a.y + a.h / 2) + 'px');
   return a;
 }
 
-// grid layout: cols = n is one row, cols = 1 is one column, anything between snakes (row 2 runs right to left)
-function computeGrid(cols) {
-  const n = flow.cards.length, rows = Math.ceil(n / cols);
+// grid layout for a straight chain: cols = n is one row, cols = 1 is one column, anything between snakes (row 2 runs right to left)
+function computeGrid(order, cols) {
+  const n = order.length, rows = Math.ceil(n / cols);
   const GX = 48, GY = cols === 1 ? 32 : 28, ST = cols === 1 ? 16 : (rows > 1 ? 12 : 20);
-  const cells = flow.cards.map((el, i) => {
+  const cells = order.map((nd, i) => {
     const r = Math.floor(i / cols);
     let c = i % cols;
     if (r % 2) c = cols - 1 - c;
-    return { i, r, c, w: el.offsetWidth, h: el.offsetHeight };
+    return { i, id: nd.id, r, c, w: nd.el.offsetWidth, h: nd.el.offsetHeight };
   });
   const colW = Array(cols).fill(0), rowH = Array(rows).fill(0);
   cells.forEach(k => { colW[k.c] = Math.max(colW[k.c], k.w); rowH[k.r] = Math.max(rowH[k.r], k.h); });
   const colX = [], rowY = [];
   colW.reduce((x, w, c) => { colX[c] = x; return x + w + GX; }, 0);
   rowH.reduce((y, h, r) => { rowY[r] = y; return y + h + GY + (cols > 1 ? 2 * ST : 0); }, 0);
-  return cells.map(k => {
+  const pos = {};
+  cells.forEach(k => {
     const off = k.i === 0 ? 0 : (k.i % 2 ? -ST : ST);
-    return {
+    pos[k.id] = {
       x: colX[k.c] + (colW[k.c] - k.w) / 2 + (cols === 1 ? off : 0),
       y: rowY[k.r] + (rowH[k.r] - k.h) / 2 + (cols > 1 ? off : 0),
       w: k.w, h: k.h, r: k.r,
     };
   });
+  return pos;
+}
+// layered layout for branching flows: columns left to right (wide boards) or rows top to bottom (tall boards)
+function computeLayered(vertical) {
+  const cols = columns(), big = flow.kind !== 'campaign';
+  const GX = big ? 48 : 34, GY = big ? 24 : 10;
+  const sz = n => ({ w: n.el.offsetWidth, h: n.el.offsetHeight });
+  const cross = cols.map(c => c.reduce((s, n) => s + (vertical ? sz(n).w : sz(n).h), 0) + GY * (c.length - 1));
+  const along = cols.map(c => Math.max(...c.map(n => vertical ? sz(n).h : sz(n).w)));
+  const M = Math.max(...cross), pos = {};
+  let a = 0;
+  cols.forEach((c, ci) => {
+    let b = (M - cross[ci]) / 2;
+    c.forEach(n => {
+      const { w, h } = sz(n);
+      pos[n.id] = vertical
+        ? { x: b, y: a + (along[ci] - h) / 2, w, h, r: ci }
+        : { x: a + (along[ci] - w) / 2, y: b, w, h, r: 0 };
+      b += (vertical ? w : h) + GY;
+    });
+    a += along[ci] + (vertical ? GX + 12 : GX);
+  });
+  return pos;
 }
 function bboxOf(pos) {
-  const x0 = Math.min(...pos.map(p => p.x)), y0 = Math.min(...pos.map(p => p.y));
-  const x1 = Math.max(...pos.map(p => p.x + p.w)), y1 = Math.max(...pos.map(p => p.y + p.h));
+  const ps = Object.values(pos);
+  const x0 = Math.min(...ps.map(p => p.x)), y0 = Math.min(...ps.map(p => p.y));
+  const x1 = Math.max(...ps.map(p => p.x + p.w)), y1 = Math.max(...ps.map(p => p.y + p.h));
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 const scaleFor = (bb, a) => Math.max(0.1, Math.min(1, a.w / bb.w, a.h / bb.h));
 
-function layout(animateCam) {
+function layout(animateCam, animateNodes) {
   const a = place();
   if (!flow) { zoomEl.textContent = ''; return; }
-  const n = flow.cards.length, options = [];
-  for (let cols = n; cols >= 1; cols--) {
-    const pos = computeGrid(cols), bb = bboxOf(pos);
-    options.push({ cols, pos, bb, s: scaleFor(bb, a) });
+  let pick;
+  if (flow.kind === 'chain' && isChainShape()) {
+    const order = topo(), n = order.length, options = [];
+    for (let cols = n; cols >= 1; cols--) {
+      const pos = computeGrid(order, cols), bb = bboxOf(pos);
+      options.push({ cols, pos, bb, s: scaleFor(bb, a) });
+    }
+    // keep one row while it stays readable; otherwise take the fewest rows that come close to the best fit
+    const best = Math.max(...options.map(o => o.s));
+    pick = options.find(o => o.s >= Math.min(best, 0.9) - 1e-6);
+  } else {
+    const opts = [false, true].map(v => { const pos = computeLayered(v), bb = bboxOf(pos); return { pos, bb, s: scaleFor(bb, a) }; });
+    pick = opts[1].s > opts[0].s * 1.15 ? opts[1] : opts[0];
   }
-  // keep one row while it stays readable; otherwise take the fewest rows that come close to the best fit
-  const best = Math.max(...options.map(o => o.s));
-  const pick = options.find(o => o.s >= Math.min(best, 0.9) - 1e-6);
   const { pos, bb, s } = pick;
-  flow.pos = pos;
-  pos.forEach((p, i) => { const el = flow.cards[i]; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; });
-  drawLinks();
+  svg.setAttribute('width', Math.ceil(bb.x + bb.w + 40));
+  svg.setAttribute('height', Math.ceil(bb.y + bb.h + 40));
+  setPositions(pos, animateNodes);
   const tx = a.x + (a.w - bb.w * s) / 2 - bb.x * s;
   const ty = a.y + (a.h - bb.h * s) / 2 - bb.y * s;
+  cam = { tx, ty, s };
   world.classList.toggle('cam', !!animateCam && !RM);
   world.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
   zoomEl.textContent = Math.round(s * 100) + '%';
+  placeLinkx();
 }
 
+// nodes glide to their new spots (220 ms, ease-out); new nodes start where they land
+let tweenId = 0;
+function setPositions(target, animate) {
+  const from = flow.shown || {}, ids = Object.keys(target), token = ++tweenId;
+  flow.pos = target;
+  const apply = k => {
+    const cur = {};
+    ids.forEach(id => {
+      const t = target[id], f = from[id];
+      const p = (k >= 1 || !f) ? t : { x: f.x + (t.x - f.x) * k, y: f.y + (t.y - f.y) * k, w: t.w, h: t.h, r: t.r };
+      cur[id] = p;
+      const n = byId(id);
+      if (n) { n.el.style.left = p.x.toFixed(1) + 'px'; n.el.style.top = p.y.toFixed(1) + 'px'; }
+    });
+    flow.shown = cur;
+    drawLinks();
+  };
+  const moved = ids.some(id => from[id] && (Math.abs(from[id].x - target[id].x) > 0.5 || Math.abs(from[id].y - target[id].y) > 0.5));
+  if (!animate || RM || !moved) { apply(1); return; }
+  apply(0);
+  const t0 = performance.now(), D = 220;
+  const step = now => {
+    if (token !== tweenId || !flow) return;
+    const u = Math.min(1, (now - t0) / D);
+    apply(1 - Math.pow(1 - u, 3));
+    if (u < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => { if (token === tweenId && flow) apply(1); }, D + 80);
+}
+
+function geom(p, q) {
+  let x1, y1, x2, y2, d;
+  if (p.r !== q.r) {
+    x1 = p.x + p.w / 2; y1 = p.y + p.h; x2 = q.x + q.w / 2; y2 = q.y;
+    const c = (y2 - y1) / 2;
+    d = `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
+  } else {
+    const right = q.x >= p.x;
+    x1 = right ? p.x + p.w : p.x; y1 = p.y + p.h / 2;
+    x2 = right ? q.x : q.x + q.w; y2 = q.y + q.h / 2;
+    const c = (x2 - x1) / 2;
+    d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+  }
+  return { x1, y1, x2, y2, d, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
+}
 function drawLinks() {
-  const pos = flow.pos;
-  flow.links.forEach((L, k) => {
-    const p = pos[k], q = pos[k + 1];
-    if (!q) return;
-    let x1, y1, x2, y2, d;
-    if (p.r !== q.r) {
-      x1 = p.x + p.w / 2; y1 = p.y + p.h; x2 = q.x + q.w / 2; y2 = q.y;
-      const c = (y2 - y1) / 2;
-      d = `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
-    } else {
-      const right = q.x >= p.x;
-      x1 = right ? p.x + p.w : p.x; y1 = p.y + p.h / 2;
-      x2 = right ? q.x : q.x + q.w; y2 = q.y + q.h / 2;
-      const c = (x2 - x1) / 2;
-      d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
-    }
-    L.path.setAttribute('d', d);
-    L.a.setAttribute('cx', x1); L.a.setAttribute('cy', y1);
-    L.b.setAttribute('cx', x2); L.b.setAttribute('cy', y2);
+  const P = flow.shown || {};
+  flow.edges.forEach(e => {
+    const p = P[e.a], q = P[e.b];
+    if (!p || !q) return;
+    const g = geom(p, q), L = e.L;
+    L.path.setAttribute('d', g.d); L.hit.setAttribute('d', g.d);
+    L.a.setAttribute('cx', g.x1); L.a.setAttribute('cy', g.y1);
+    L.b.setAttribute('cx', g.x2); L.b.setAttribute('cy', g.y2);
+    L.mx = g.mx; L.my = g.my;
   });
+  drawTemp();
 }
 
 /* ---------- cards ---------- */
+const DOT = n => `<button type="button" class="dot" aria-label="connect from ${esc(n.title)}"></button>`;
+const XBTN = `<button type="button" class="x" aria-label="remove step">${ic('x', 14)}</button>`;
 function startCard(k) {
   const el = document.createElement('div');
   el.className = 'card start';
@@ -547,161 +907,599 @@ function stepCard(st, i) {
   el.className = 'card step';
   el.innerHTML = `<div class="hd"><span class="n">${i + 1}</span><span class="t">${esc(st.title)}</span></div>${st.suggested ? `<div class="sug">${ic('sparkle', 12)}suggested</div>` : ''}
     ${st.rows.map(([k, v]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v" title="${esc(v)}">${esc(v)}</span></div>`).join('')}
-    <button type="button" class="x" aria-label="remove step">${ic('x', 14)}</button>`;
+    ${XBTN}`;
   return el;
 }
+const metaOf = n => n.type === 'layouts' ? n.ratios.join(' · ') : (n.meta || (n.rows || []).map(r => r[1]).join(' · '));
+function miniCard(n) {
+  const el = document.createElement('div');
+  el.className = 'card mini';
+  el.innerHTML = `<div class="t">${esc(n.title)}</div>${n.suggested ? `<div class="sug">${ic('sparkle', 12)}suggested</div>` : ''}<div class="m">${esc(metaOf(n))}</div>${XBTN}`;
+  return el;
+}
+function productCard(n) {
+  const el = document.createElement('div');
+  el.className = 'card prod';
+  el.innerHTML = `<div class="hd" title="${esc(n.title)}">${esc(n.short)}</div><div class="thumb"><img alt="${esc(n.title)}" src="${n.product.src}"></div>
+    <button type="button" class="x" aria-label="remove ${esc(n.title)}">${ic('x', 12)}</button>`;
+  return el;
+}
+function cardFor(n) {
+  const el = n.type === 'start' ? startCard(flow.img)
+    : n.type === 'product' ? productCard(n)
+    : flow.kind === 'campaign' ? miniCard(n)
+    : stepCard(n, 0);
+  el.dataset.id = n.id;
+  if (n.type !== 'board') el.insertAdjacentHTML('beforeend', DOT(n));
+  n.el = el;
+  world.appendChild(el);
+  return el;
+}
+function renumber() {
+  topo().filter(n => !isInput(n)).forEach((n, i) => { const k = n.el.querySelector('.n'); if (k) k.textContent = i + 1; });
+}
+function refreshCards() {
+  const nSteps = steps().length, nProds = flow.nodes.filter(n => n.type === 'product').length;
+  flow.nodes.forEach(n => {
+    n.el.classList.toggle('keep', n.type === 'start' || (n.type === 'product' ? nProds < 2 : nSteps < 2));
+    const m = n.el.querySelector('.m');
+    if (m) m.textContent = metaOf(n);
+  });
+  renumber();
+}
 function makeLink() {
+  const g = document.createElementNS(SVGNS, 'g');
+  g.setAttribute('class', 'lk');
   const path = document.createElementNS(SVGNS, 'path');
   path.setAttribute('class', 'link'); path.setAttribute('pathLength', '1');
+  const hit = document.createElementNS(SVGNS, 'path');
+  hit.setAttribute('class', 'hit');
   const a = document.createElementNS(SVGNS, 'circle'), b = document.createElementNS(SVGNS, 'circle');
   [a, b].forEach(c => { c.setAttribute('r', '3.5'); c.setAttribute('class', 'port'); });
-  svg.append(path, a, b);
-  return { path, a, b };
+  g.append(path, a, b, hit);
+  svg.appendChild(g);
+  return { g, path, hit, a, b };
 }
 const drawLink = (L, instant) => {
   if (instant) L.path.classList.add('instant');
   L.path.classList.add('drawn'); L.a.classList.add('drawn'); L.b.classList.add('drawn');
 };
+const markEdge = (e, cls, on = true) => [e.L.path, e.L.a, e.L.b].forEach(x => x.classList.toggle(cls, on));
 
 /* ---------- plan panel ---------- */
 function renderPlan() {
-  const n = flow.steps.length;
-  $('psub').textContent = `we turned your prompt into ${n} step${n > 1 ? 's' : ''}.`;
+  const camp = flow.kind === 'campaign', items = planItems(), n = items.length;
+  const nProds = flow.nodes.filter(m => m.type === 'product').length;
+  plan.classList.toggle('camp', camp);
+  plan.classList.toggle('dense', camp);
+  $('ph-title').textContent = saved ? 'workflow saved' : editing ? 'edit with milo' : 'review the plan';
+  $('ph-ic').innerHTML = ic(saved ? 'check' : 'sparkle', 16);
+  plan.classList.toggle('saved', saved);
+  $('psub').textContent = saved ? `run it again on new ${camp ? 'products' : 'images'} anytime.`
+    : editing ? 'tell milo what to change, or edit the board.'
+    : camp ? `we drew ${n} steps for ${plural(nProds, 'product')}${flow.asked > nProds ? ` (${nProds} of ${flow.asked} shown)` : ''}.`
+    : `we turned your prompt into ${plural(n, 'step')}.`;
   $('pimg').src = IMG[flow.img].src; $('pimg').style.cssText = IMG[flow.img].mini;
   $('pnoun').textContent = IMG[flow.img].noun;
-  $('psteps').innerHTML = flow.steps.map((s, i) =>
-    `<li><span class="n">${i + 1}</span><div><div class="pt">${esc(s.title)}${s.suggested ? ' <span class="ps" style="display:inline;font-weight:500">· suggested</span>' : ''}</div><div class="ps">${esc(s.rows.map(r => r[1]).join(' · '))}</div></div></li>`).join('');
+  $('psteps').innerHTML = items.map((s, i) =>
+    `<li><span class="n">${i + 1}</span><div><div class="pt">${esc(s.title)}${s.tag ? ` <span class="ps" style="display:inline;font-weight:500">· ${esc(s.tag)}</span>` : ''}</div><div class="ps">${esc(s.sub)}</div></div></li>`).join('');
   $('pname').textContent = flowName();
-  $('psum').textContent = `${n} step${n > 1 ? 's' : ''} · ${flowName()}`;
+  $('psum').textContent = `${plural(n, 'step')} · ${flowName()}`;
   const note = $('pnote');
   note.hidden = !editing;
-  note.innerHTML = n > 1 ? `remove a step with ${ic('x', 12)} on its card.` : 'one step left. add more with a new prompt.';
+  note.innerHTML = (steps().length > 1 || camp
+    ? `<span>remove a step with</span>${ic('x', 12)}<span>on its card.</span>`
+    : '<span>one step left. ask milo to add more.</span>')
+    + '<span class="wide">click a link to remove it, or a dot and then a step to connect them.</span>';
+  renderButtons();
+}
+function renderButtons() {
+  if (running) return;
+  editBtn.disabled = false;
+  if (saved) { editBtn.textContent = 'edit again'; runBtn.className = 'btn done'; runBtn.innerHTML = `${ic('check', 16)}saved`; }
+  else if (editing) { editBtn.textContent = 'done'; runBtn.className = 'btn primary'; runBtn.textContent = 'save workflow'; }
+  else { editBtn.textContent = 'edit steps'; runBtn.className = 'btn ai'; runBtn.textContent = 'run and save workflow'; }
 }
 function showPlan(instant) {
   renderPlan();
   plan.classList.toggle('instant', !!instant || RM);
   plan.classList.add('in');
 }
-function setEditing(on) {
-  editing = !!on && !!flow && !running && !saved;
-  app.classList.toggle('editing', editing && flow && flow.steps.length > 1);
-  board.classList.toggle('editing', editing && flow && flow.steps.length > 1);
-  editBtn.textContent = editing ? 'done' : 'edit steps';
-  plan.classList.toggle('editing', editing);
-  if (flow) { renderPlan(); layout(true); }
-}
-function resetPanelButtons() {
-  editBtn.disabled = false; editBtn.textContent = 'edit steps';
-  runBtn.className = 'btn ai'; runBtn.innerHTML = 'run and save workflow';
-}
 
-function status(html) {
+function status(html, ms) {
+  clearTimeout(status.t);
   if (html == null) { statusEl.classList.remove('in'); return; }
   statusEl.innerHTML = html; statusEl.classList.add('in');
+  if (ms) status.t = setTimeout(() => statusEl.classList.remove('in'), ms);
+}
+const sayMilo = (txt, ms) => status(`${ic('sparkle', 14)}<span class="txt">${txt}</span>`, ms);
+const sayNote = (txt, ms) => status(`<span class="quiet">${ic('flow', 14)}</span><span class="txt">${esc(txt)}</span>`, ms);
+const savedLine = () => status(`<span class="flowic">${ic('flow', 14)}</span><span class="txt">saved to workflows · ${esc(flowName())}</span>`);
+
+/* ---------- chips ---------- */
+function suggestions() {
+  const out = [], has = t => flow.nodes.some(n => n.type === t), view = v => flow.nodes.some(n => n.view === v);
+  if (flow.kind === 'campaign') {
+    if (!has('closeup')) out.push(['add a close-up', DEMO_EDIT]);
+    if (view('side')) out.push(['remove side view', 'remove the side view']);
+    else if (!view('back')) out.push(['add a back view', 'add a back view']);
+    if (has('film')) out.push(['remove the film', 'remove the film']);
+    else out.push(['add a 5-second film', 'add a 5-second film']);
+    const m = flow.nodes.find(n => n.type === 'model'), f = flow.nodes.find(n => n.type === 'film');
+    if (m && f && !hasEdge(m.id, f.id)) out.push(['link model to film', 'connect held by a model to the film']);
+    else if (!m) out.push(['add people holding them', 'add people holding them']);
+  } else {
+    const st = topo().filter(n => !isInput(n));
+    if (!has('upscale')) out.push(['add a 4k upscale', 'add a 4k upscale']);
+    if (!has('video')) out.push(['add a 5-second film', 'add a 5-second film']);
+    if (st.length > 1) { const l = st[st.length - 1]; out.push(['remove the ' + l.short, 'remove the ' + l.short]); }
+    if (!has('board')) out.push(['place on a board', 'add a board at the end']);
+  }
+  return out.slice(0, 4);
+}
+function renderChips() {
+  const el = $('chips');
+  if (editing && flow) {
+    el.setAttribute('aria-label', 'suggested edits');
+    el.innerHTML = suggestions().map(([label, cmd]) => `<button type="button" class="chip" data-cmd="${esc(cmd)}" title="${esc(cmd)}">${esc(label)}</button>`).join('');
+  } else {
+    el.setAttribute('aria-label', 'examples');
+    el.innerHTML = CHIP_ORDER.map(i => `<button type="button" class="chip" data-i="${i}" title="${esc(EXAMPLES[i].prompt)}">${esc(EXAMPLES[i].chip)}</button>`).join('');
+  }
 }
 
 /* ---------- build ---------- */
 const T0 = 150, STEP = 350;
 
-function clearBoard(fade) {
+function clearBoard() {
   clearBuild();
+  tweenId++;
   editing = running = saved = false;
-  board.classList.remove('editing');
+  connectFrom = null; selEdge = null; tempPath = null;
+  app.classList.remove('editing', 'agent', 'connecting');
+  linkx.classList.remove('in');
   plan.classList.remove('in', 'editing');
   status(null);
-  resetPanelButtons();
   [...world.querySelectorAll('.card')].forEach(c => c.remove());
   svg.innerHTML = '';
   flow = null;
+  setFieldMode();
+  renderButtons();
 }
 
 function build(text, opt = {}) {
   const instant = !!opt.instant || RM;
-  const steps = parse(text);
   clearBoard();
-  if (!steps.length) {
-    layout();
-    status(`${ic('sparkle', 14)}<span class="txt">name a step, like "make a 5-second film"</span>`);
-    laterB(() => status(null), 2600);
-    return 0;
+  let spec;
+  if (isCampaign(text.toLowerCase())) spec = campaignFlow(text);
+  else {
+    const st = parse(text);
+    if (!st.length) {
+      renderChips(); layout();
+      sayMilo('name a step, like "make a 5-second film"', 2600);
+      return 0;
+    }
+    spec = chainFlow(text, opt.img || pickImage(text, attached), st);
   }
-  const img = opt.img || pickImage(text, attached);
-  setAttached(img);
-  flow = { img, steps, cards: [], links: [] };
-  flow.cards.push(startCard(img));
-  steps.forEach((s, i) => flow.cards.push(stepCard(s, i)));
-  flow.cards.forEach(el => world.appendChild(el));
-  for (let i = 1; i < flow.cards.length; i++) flow.links.push(makeLink());
+  flow = { kind: spec.kind, img: spec.img, prompt: spec.prompt, asked: spec.asked, nodes: spec.nodes, edges: [] };
+  setAttached(flow.img);
+  flow.nodes.forEach(cardFor);
+  spec.pairs.forEach(([a, b]) => addEdge(a, b));
+  refreshCards();
+  renderChips();
   renderPlan();
   layout(false);
 
   if (instant) {
-    flow.cards.forEach(el => el.classList.add('in'));
-    flow.links.forEach(L => drawLink(L, true));
+    flow.nodes.forEach(n => n.el.classList.add('in'));
+    flow.edges.forEach(e => drawLink(e.L, true));
     showPlan(true);
     return 0;
   }
-  const n = flow.cards.length;
-  status(`${ic('sparkle', 14)}<span class="txt">drawing ${steps.length} step${steps.length > 1 ? 's' : ''}…</span>`);
-  flow.cards.forEach((el, i) => {
-    const t = T0 + i * STEP;
-    if (i > 0) laterB(() => drawLink(flow.links[i - 1]), t - 290);
-    laterB(() => {
-      flow.cards.forEach(c => c.classList.remove('active'));
-      el.classList.add('in');
-      if (i > 0) el.classList.add('active');
-    }, t);
+  const camp = flow.kind === 'campaign', cols = columns();
+  const per = camp ? 420 : STEP, stag = camp ? 50 : 0;
+  const nPlan = planItems().length;
+  sayMilo(camp ? `drawing ${plural(nPlan, 'step')} for ${plural(cols[0].length, 'product')}…` : `drawing ${plural(nPlan, 'step')}…`);
+  cols.forEach((col, ci) => {
+    const t = T0 + ci * per;
+    col.forEach((n, j) => {
+      flow.edges.filter(e => e.b === n.id).forEach(e => laterB(() => drawLink(e.L), t + j * stag - 290));
+      laterB(() => {
+        if (j === 0) flow.nodes.forEach(m => m.el.classList.remove('active'));
+        n.el.classList.add('in');
+        if (ci > 0) n.el.classList.add('active');
+      }, t + j * stag);
+    });
   });
-  const end = T0 + (n - 1) * STEP + 420;
-  laterB(() => { flow.cards.forEach(c => c.classList.remove('active')); status(null); showPlan(); }, end);
+  const end = T0 + (cols.length - 1) * per + (cols[cols.length - 1].length - 1) * stag + 420;
+  laterB(() => { flow.nodes.forEach(m => m.el.classList.remove('active')); status(null); showPlan(); }, end);
   return end + 200;
 }
 
-/* ---------- edit + run ---------- */
-world.addEventListener('click', e => {
-  const x = e.target.closest('.x');
-  if (!x || !flow || !editing || flow.steps.length < 2) return;
-  const card = x.closest('.card');
-  const idx = flow.cards.indexOf(card);
-  if (idx < 1) return;
-  card.classList.add('out');
-  setTimeout(() => {
-    if (!flow || flow.cards[idx] !== card) return;
-    card.remove();
-    flow.cards.splice(idx, 1);
-    flow.steps.splice(idx - 1, 1);
-    const L = flow.links.pop();
-    L.path.remove(); L.a.remove(); L.b.remove();
-    flow.cards.slice(1).forEach((c, i) => { c.querySelector('.n').textContent = i + 1; });
-    setEditing(editing);
-  }, RM ? 0 : 120);
-});
+/* ---------- edit mode ---------- */
+function setFieldMode() {
+  const ag = editing && !!flow;
+  app.classList.toggle('agent', ag);
+  input.placeholder = ag ? 'tell milo what to change…' : 'describe a workflow…';
+  input.setAttribute('aria-label', ag ? 'tell milo what to change' : 'describe a workflow');
+  sendBtn.setAttribute('aria-label', ag ? 'send to milo' : 'draw workflow');
+  $('attw').title = ag ? 'milo' : 'selected image';
+}
+function setEditing(on) {
+  if (!flow || running) return;
+  if (on && saved) {
+    saved = false;
+    flow.edges.forEach(e => markEdge(e, 'on', false));
+    status(null);
+  }
+  editing = !!on;
+  app.classList.toggle('editing', editing);
+  plan.classList.toggle('editing', editing);
+  cancelConnect(); deselect();
+  setFieldMode();
+  if (!typing) { input.value = editing ? '' : (flow.prompt || ''); syncSend(); }
+  renderChips();
+  renderPlan();
+  layout(true);
+}
 
-editBtn.addEventListener('click', () => setEditing(!editing));
+function afterChange(o = {}) {
+  refreshCards();
+  renderPlan();
+  renderChips();
+  layout(true, true);
+  const ai = !!o.ai;
+  (o.nodes || []).forEach(n => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      n.el.classList.add('in');
+      if (ai) { n.el.classList.add('active'); laterE(() => n.el.classList.remove('active'), 1400); }
+    }));
+  });
+  (o.edges || []).forEach(e => {
+    e.L.path.classList.add('quick');
+    requestAnimationFrame(() => requestAnimationFrame(() => drawLink(e.L, RM)));
+    if (ai) { markEdge(e, 'ai'); laterE(() => markEdge(e, 'ai', false), 1400); }
+  });
+}
 
+// fade out, then drop the node and bridge its neighbours (≤ 120 ms + 220 ms glide)
+function removeWithFade(id, done, instant) {
+  const n = byId(id);
+  if (!n) return;
+  n.el.classList.add('out');
+  flow.edges.filter(e => e.a === id || e.b === id).forEach(e => e.L.g.classList.add('gone'));
+  const go = () => {
+    if (!flow || !byId(id)) return;
+    const added = removeNode(id);
+    afterChange({ edges: added });
+    done && done(n, added);
+  };
+  if (RM || instant) go(); else laterE(go, 120);
+}
+
+function removalLine(n, added) {
+  if (n.type === 'view') { const V = flow.nodes.filter(m => m.type === 'view').length; return V ? `${plural(V, 'view')} per product now.` : 'no views left.'; }
+  if (n.type === 'model' || n.type === 'closeup') { const Sh = flow.nodes.filter(m => m.group === 'shot').length; return `${plural(Sh, 'shot')} per product now.`; }
+  if (n.type === 'product') { const Pn = flow.nodes.filter(m => m.type === 'product').length; return `${plural(Pn, 'product')} now.`; }
+  if (added.length > 1 && added.every(e => e.b === added[0].b)) return `${added.length} steps now feed ${say(byId(added[0].b))}.`;
+  if (added.length > 1 && added.every(e => e.a === added[0].a)) return `${say(byId(added[0].a))} now feed${/s$/.test(say(byId(added[0].a))) ? '' : 's'} ${added.length} steps.`;
+  if (added.length) return `${say(byId(added[0].a))} now feed${/s$/.test(say(byId(added[0].a))) ? '' : 's'} ${say(byId(added[0].b))}.`;
+  const b = flow.nodes.find(m => m.type === 'board');
+  if (b && preds(b.id).length) { const c = counts(), got = preds(b.id).filter(p => c[p]); if (got.length) return `the board gets ${got.map(p => nounCount(byId(p), c[p])).join(' + ')}.`; }
+  return '';
+}
+
+function userRemove(id) {
+  const n = byId(id);
+  if (!n || n.el.classList.contains('keep')) return;
+  removeWithFade(id, (m, added) => sayNote(`removed ${say(m)}. ${removalLine(m, added)}`.trim(), 3200));
+}
+
+/* direct manipulation: select a link, connect two steps */
+function selectEdge(e) {
+  if (!e) return;
+  deselect();
+  selEdge = e;
+  markEdge(e, 'sel');
+  placeLinkx();
+  linkx.classList.add('in');
+}
+function deselect() {
+  if (selEdge) markEdge(selEdge, 'sel', false);
+  selEdge = null;
+  linkx.classList.remove('in');
+}
+function placeLinkx() {
+  if (!selEdge || selEdge.L.mx == null) return;
+  linkx.style.left = (cam.tx + selEdge.L.mx * cam.s) + 'px';
+  linkx.style.top = (cam.ty + selEdge.L.my * cam.s) + 'px';
+}
+function removeSelected() {
+  const e = selEdge;
+  if (!e) return;
+  const a = byId(e.a), b = byId(e.b);
+  deselect();
+  e.L.g.classList.add('gone');
+  const go = () => { if (!flow) return; dropEdge(e); afterChange(); sayNote(`removed the link from ${say(a)} to ${say(b)}.`, 3200); };
+  if (RM) go(); else laterE(go, 120);
+}
+function startConnect(id) {
+  cancelConnect(); deselect();
+  connectFrom = id;
+  const n = byId(id);
+  n.el.classList.add('src');
+  n.el.querySelector('.dot').classList.add('on');
+  app.classList.add('connecting');
+  tempPath = document.createElementNS(SVGNS, 'path');
+  tempPath.setAttribute('class', 'temp');
+  svg.appendChild(tempPath);
+  sayNote(`pick a step for ${say(n)} to feed.`);
+}
+function cancelConnect() {
+  if (!connectFrom) return;
+  const n = flow && byId(connectFrom);
+  if (n) { n.el.classList.remove('src'); const d = n.el.querySelector('.dot'); if (d) d.classList.remove('on'); }
+  connectFrom = null; pointerW = null;
+  app.classList.remove('connecting');
+  if (tempPath) { tempPath.remove(); tempPath = null; }
+}
+function drawTemp() {
+  if (!tempPath || !connectFrom || !pointerW || !flow.shown) return;
+  const p = flow.shown[connectFrom];
+  if (!p) return;
+  const x1 = p.x + p.w, y1 = p.y + p.h / 2, x2 = pointerW.x, y2 = pointerW.y, c = Math.max(24, Math.abs(x2 - x1) / 2);
+  tempPath.setAttribute('d', `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`);
+}
+function linkPair(a, b, ai) {
+  const who = ai ? 'milo ' : '';
+  if (hasEdge(a.id, b.id)) return { msg: `${say(a)} already feed${/s$/.test(say(a)) ? '' : 's'} ${say(b)}.` };
+  const ok = (x, y) => x !== y && !isInput(y) && x.type !== 'board' && !reaches(y.id, x.id);
+  if (!ok(a, b)) {
+    if (ok(b, a) && !hasEdge(b.id, a.id)) [a, b] = [b, a];
+    else return { msg: isInput(b) ? `${say(b)} is an input, so nothing links into it.` : 'that link would loop back. links run left to right.' };
+  }
+  const e = addEdge(a.id, b.id);
+  return { msg: `${who}linked ${say(a)} to ${say(b)}.`, edges: [e] };
+}
+function finishConnect(id) {
+  const a = byId(connectFrom), b = byId(id);
+  cancelConnect();
+  if (!a || !b || a === b) { status(null); return; }
+  const r = linkPair(a, b, false);
+  if (r.edges) afterChange({ edges: r.edges });
+  sayNote(r.msg, 3200);
+}
+
+/* ---------- milo: chat edits ---------- */
+const ALIAS = {
+  start: ['start', 'image', 'look', 'photo', 'original'],
+  cutout: ['cutout', 'cutouts', 'cut', 'background', 'bg'],
+  view: ['view', 'angle'],
+  model: ['model', 'models', 'held', 'holding', 'people', 'person', 'hands', 'hand', 'lifestyle'],
+  closeup: ['close-up', 'closeup', 'close', 'texture', 'detail', 'macro'],
+  set: ['background', 'backdrop', 'scene', 'set'],
+  layouts: ['layout', 'layouts', 'ratio', 'ratios', 'crop', 'crops', 'format', 'formats'],
+  film: ['film', 'video', 'clip', 'motion', 'reel', 'movie'],
+  video: ['film', 'video', 'clip', 'motion', 'reel', 'movie'],
+  board: ['board'],
+  scene: ['background', 'backdrop', 'scene', 'studio', 'set'],
+  material: ['material', 'fabric', 'finish'],
+  recolor: ['color', 'colour', 'recolor'],
+  colorways: ['colorways', 'colorway', 'colourways', 'colors'],
+  upscale: ['upscale', '4k', 'sharpen'],
+  variations: ['variations', 'variants', 'options'],
+  '3d': ['3d'],
+  sketch: ['sketch', 'drawing'],
+};
+const VIEW_ALIAS = { front: ['front'], side: ['side', 'profile'], 'three-quarter': ['3/4', 'three-quarter', 'quarter', '45'], back: ['back', 'rear'], top: ['top', 'overhead'] };
+const STOPW = new Set(['the', 'a', 'an', 'on', 'by', 'to', 'of', 'and', 'place', 'new', 'make', 'edit', '5-second', 'second', 'step', 'remove']);
+const wordsOf = s => new Set(String(s).toLowerCase().split(/[^a-z0-9\/:\-]+/).filter(Boolean));
+const cleanRef = s => s.replace(/^(?:please\s+)?(?:remove|delete|drop|skip|lose|get rid of|take out|take away|no more|kill|connect|link|feed|wire|hook up|route|pipe|send|disconnect|unlink)\s+/, '')
+  .replace(/\b(?:the|a|an|step|node|card|branch|please|shots?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function matchNode(phrase, not) {
+  const W = wordsOf(phrase), Sx = ' ' + phrase.toLowerCase() + ' ';
+  let best = null, bs = 0;
+  flow.nodes.forEach(n => {
+    if (n === not) return;
+    const keys = new Set([...wordsOf(n.title), ...wordsOf(n.short || ''), ...(ALIAS[n.type] || []), ...(n.view ? VIEW_ALIAS[n.view] : []), ...(n.product ? n.product.keys : [])]);
+    STOPW.forEach(k => keys.delete(k));
+    let s = 0;
+    keys.forEach(k => { if (/[\-\/]/.test(k) ? Sx.includes(k) : W.has(k)) s++; });
+    if (s > bs) { bs = s; best = n; }
+  });
+  return best;
+}
+
+function cmdAdd(t) {
+  const ph = t.replace(/^(?:please\s+)?(?:add|include|insert|also|plus|give me|make|create|put in)\s+(?:(?:a|an|one|another|some|more)\s+)?/, '');
+  const camp = flow.kind === 'campaign';
+  const shotsNow = flow.nodes.filter(n => n.group === 'shot');
+  const ratio = (ph.match(/\b(4:5|9:16|16:9|1:1)\b/) || [])[1];
+  const lay = flow.nodes.find(n => n.type === 'layouts');
+  if (ratio && lay && !/\b(film|video)\b/.test(ph)) {
+    if (lay.ratios.includes(ratio)) return { msg: `the layouts already include ${ratio}.` };
+    lay.ratios.push(ratio);
+    const c = counts();
+    return { msg: `milo added ${ratio} to the layouts. ${c[lay.id]} layouts now.`, changed: true };
+  }
+  let n = null, where = null;
+  if (camp && /close-?\s?up|texture|detail|macro/.test(ph)) {
+    if (flow.nodes.some(m => m.type === 'closeup')) return { msg: 'there is already a texture close-up.' };
+    n = closeNode(); where = 'shot';
+  } else if (camp && /\b(front|side|profile|back|rear|top|overhead|three-?quarter|3\/4)\b/.test(ph)) {
+    const k = /three-?quarter|3\/4/.test(ph) ? 'three-quarter' : /\b(back|rear)\b/.test(ph) ? 'back' : /\b(top|overhead)\b/.test(ph) ? 'top' : /\b(side|profile)\b/.test(ph) ? 'side' : 'front';
+    if (flow.nodes.some(m => m.view === k)) return { msg: `there is already ${an(VIEWS[k].title)}.` };
+    n = viewNode(k); where = 'shot';
+  } else if (camp && /\b(model|models|held|holding|people|person|hands?|lifestyle)\b/.test(ph)) {
+    if (flow.nodes.some(m => m.type === 'model')) return { msg: 'the model shots are already there.' };
+    n = modelNode(); where = 'shot';
+  } else if (camp && /\b(film|video|clip|reel|motion)\b/.test(ph)) {
+    if (flow.nodes.some(m => m.type === 'film')) return { msg: 'there is already a film.' };
+    n = filmNode(false); where = 'film';
+  } else {
+    const st = stepFor(t.replace(/^(?:please\s+)?(?:add|include|insert|also|plus|put in)\s+(?:(?:a|an|one|another|some|more)\s+)?(?:step to\s+|step that\s+)?/, ''));
+    if (st.type === 'edit') return { msg: "milo couldn't map that to a step yet. try a suggestion below." };
+    n = Object.assign({ id: 'n' + (++cmdAdd.k), minL: 1 }, st);
+  }
+  // where it goes
+  let P = [], Sx = [], at = flow.nodes.length;
+  const boardN = flow.nodes.find(m => m.type === 'board');
+  if (where === 'shot') {
+    // a new shot takes the same inputs and outputs the existing shots share (views first)
+    const views = shotsNow.filter(m => m.type === 'view'), pool = views.length ? views : shotsNow;
+    const common = f => { const lists = pool.map(m => f(m.id)); const all = [...new Set(lists.flat())]; const both = all.filter(x => lists.every(l => l.includes(x))); return both.length ? both : all; };
+    P = pool.length ? common(preds) : [];
+    Sx = pool.length ? common(succs) : [];
+    if (!P.length) { const cut = flow.nodes.find(m => m.type === 'cutout'); P = cut ? [cut.id] : flow.nodes.filter(m => m.type === 'product').map(m => m.id); }
+    if (!Sx.length) { const set = flow.nodes.find(m => m.type === 'set') || lay || boardN; if (set) Sx = [set.id]; }
+    const lastView = flow.nodes.map(m => m.type).lastIndexOf('view');
+    const lastShot = flow.nodes.reduce((k, m, i) => m.group === 'shot' ? i : k, -1);
+    at = (n.type === 'model' ? lastShot : lastView >= 0 ? lastView : lastShot) + 1 || flow.nodes.length;
+  } else if (where === 'film') {
+    const set = flow.nodes.find(m => m.type === 'set');
+    P = set ? [set.id] : lay ? preds(lay.id) : [];
+    Sx = boardN ? [boardN.id] : [];
+    at = lay ? flow.nodes.indexOf(lay) + 1 : flow.nodes.length;
+  } else {
+    const after = t.match(/\bafter (?:the\s+)?(.+)$/), before = t.match(/\bbefore (?:the\s+)?(.+)$/);
+    const anchorA = after && matchNode(cleanRef(after[1])), anchorB = before && matchNode(cleanRef(before[1]));
+    const sinks = flow.nodes.filter(m => !isInput(m) && !succs(m.id).length);
+    const endish = sinks.find(m => m.type === 'board' || m.type === 'video' || m.type === 'film');
+    const x = anchorB || (!anchorA && n.type !== 'board' ? endish : null);
+    if (anchorA) { P = [anchorA.id]; Sx = succs(anchorA.id); }
+    else if (x) { P = preds(x.id); Sx = [x.id]; }
+    else { P = sinks.length ? sinks.map(m => m.id) : [topo().pop().id]; }
+    flow.edges.filter(e => P.includes(e.a) && Sx.includes(e.b)).forEach(dropEdge);
+    at = x ? flow.nodes.indexOf(x) : flow.nodes.length;
+  }
+  const { raw } = layers();
+  n.minL = Math.max(n.minL || 1, ...P.map(p => (raw[p] || 0) + 1));
+  flow.nodes.splice(Math.max(0, Math.min(at, flow.nodes.length)), 0, n);
+  cardFor(n);
+  const edges = [];
+  P.forEach(p => { const e = addEdge(p, n.id); if (e) edges.push(e); });
+  Sx.forEach(s => { const e = addEdge(n.id, s); if (e) edges.push(e); });
+  const pa = P.length === 1 ? byId(P[0]) : null, sb = Sx.length === 1 ? byId(Sx[0]) : null;
+  const tail = pa && sb ? `between ${say(pa)} and ${say(sb)}` : sb ? `feeding ${say(sb)}` : pa ? `after ${say(pa)}` : '';
+  return { msg: `milo added ${addSay(n)} ${tail}.`.replace(' .', '.'), nodes: [n], edges };
+}
+cmdAdd.k = 0;
+
+function agentEdit(raw) {
+  const t = raw.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d"]/g, '').replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+  if (!t) return null;
+  // unlink
+  if (/\b(disconnect|unlink|unhook)\b/.test(t)) {
+    const m = t.match(/(?:disconnect|unlink|unhook)\s+(.+?)\s+(?:from|and|to)\s+(.+)$/);
+    const a = m && matchNode(cleanRef(m[1])), b = a && matchNode(cleanRef(m[2]), a);
+    const e = a && b && (flow.edges.find(x => x.a === a.id && x.b === b.id) || flow.edges.find(x => x.a === b.id && x.b === a.id));
+    if (!e) return { msg: "milo couldn't find that link. try a suggestion below." };
+    dropEdge(e);
+    return { msg: `milo removed the link from ${say(byId(e.a))} to ${say(byId(e.b))}.`, changed: true };
+  }
+  // link
+  if (/^(?:please\s+)?(?:connect|link|feed|wire|hook up|route|pipe|send)\b/.test(t)) {
+    const m = t.match(/(?:connect|link|feed|wire|hook up|route|pipe|send)\s+(.+?)\s+(?:to|into|with|and|\u2192|->)\s+(.+)$/);
+    const a = m && matchNode(cleanRef(m[1])), b = a && matchNode(cleanRef(m[2]), a);
+    if (!a || !b) return { msg: "milo couldn't find both steps. try a suggestion below." };
+    return linkPair(a, b, true);
+  }
+  // remove
+  if (/^(?:please\s+)?(?:remove|delete|drop|skip|lose|get rid of|take out|take away|no more|kill)\b/.test(t) || /^no\s/.test(t)) {
+    const ref = cleanRef(t.replace(/^no\s/, ''));
+    const n = matchNode(ref);
+    if (!n) return { msg: "milo couldn't find that step. try a suggestion below." };
+    if (n.el.classList.contains('keep')) return { msg: `milo kept ${say(n)}: a workflow needs at least one ${isInput(n) ? 'input' : 'step'}.` };
+    return { remove: n.id };
+  }
+  return cmdAdd(t);
+}
+
+function submitAgent(text, instant) {
+  if (!flow || !editing) return;
+  const v = text.trim();
+  if (!v) return;
+  input.value = ''; syncSend();
+  cancelConnect(); deselect();
+  const apply = () => {
+    if (!flow || !editing) return;
+    const r = agentEdit(v);
+    if (!r) return;
+    if (r.remove) {
+      removeWithFade(r.remove, (n, added) => sayMilo(esc(`milo removed ${say(n)}. ${removalLine(n, added)}`.trim()).replace(/^milo/, '<b>milo</b>'), 4200), instant);
+      return;
+    }
+    if (r.nodes || r.edges || r.changed) afterChange({ nodes: r.nodes, edges: r.edges, ai: true });
+    sayMilo(esc(r.msg).replace(/^milo/, '<b>milo</b>'), 4200);
+  };
+  if (instant) { apply(); return; }
+  sayMilo('<b>milo</b> is editing the workflow…');
+  laterE(apply, 420);
+}
+
+/* ---------- run + save ---------- */
+function finishSave(lightAll) {
+  running = false; saved = true; editing = false;
+  app.classList.remove('editing', 'connecting');
+  plan.classList.remove('editing');
+  cancelConnect(); deselect();
+  setFieldMode();
+  if (!typing) { input.value = flow.prompt || ''; syncSend(); }
+  flow.nodes.forEach(m => m.el.classList.remove('active'));
+  if (lightAll) flow.edges.forEach(e => markEdge(e, 'on'));
+  renderChips();
+  renderPlan();
+  layout(true);
+  savedLine();
+}
 function runFlow(instant) {
   if (!flow || running || saved) return;
-  setEditing(false);
+  if (editing) setEditing(false);
   running = true;
   editBtn.disabled = true;
   runBtn.classList.add('busy');
-  const n = flow.steps.length, per = instant ? 0 : 600;
-  flow.steps.forEach((s, i) => laterB(() => {
+  const cols = columns().slice(1), n = cols.length, per = instant ? 0 : (flow.kind === 'campaign' ? 450 : 600);
+  cols.forEach((col, i) => laterB(() => {
     runBtn.textContent = `running ${i + 1} of ${n}…`;
-    flow.cards.forEach(c => c.classList.remove('active'));
-    flow.cards[i + 1].classList.add('active');
-    const L = flow.links[i];
-    L.path.classList.add('on'); L.a.classList.add('on'); L.b.classList.add('on');
+    flow.nodes.forEach(m => m.el.classList.remove('active'));
+    col.forEach(m => { m.el.classList.add('active'); flow.edges.filter(e => e.b === m.id).forEach(e => markEdge(e, 'on')); });
   }, i * per));
-  laterB(() => {
-    running = false; saved = true;
-    flow.cards.forEach(c => c.classList.remove('active'));
-    runBtn.className = 'btn done';
-    runBtn.innerHTML = `${ic('check', 16)}saved`;
-    status(`<span class="flowic">${ic('flow', 14)}</span><span class="txt">saved to library · ${esc(flowName())}</span>`);
-  }, n * per + (instant ? 0 : 200));
+  laterB(() => finishSave(true), n * per + (instant ? 0 : 200));
 }
-runBtn.addEventListener('click', () => runFlow(false));
+// save straight from edit mode: links light up column by column, 40 ms apart (≤ 250 ms in all)
+function saveFlow(instant) {
+  if (!flow || running || saved) return;
+  const { L } = layers();
+  flow.edges.forEach(e => markEdge(e, 'ai', false));
+  if (instant || RM) { finishSave(true); return; }
+  finishSave(false);
+  flow.edges.forEach(e => laterB(() => markEdge(e, 'on'), Math.min(200, Math.max(0, L[e.b] - 1) * 40)));
+}
+editBtn.addEventListener('click', () => setEditing(!editing));
+runBtn.addEventListener('click', () => editing ? saveFlow(false) : runFlow(false));
+
+/* ---------- board pointer ---------- */
+board.addEventListener('click', e => {
+  if (!flow || !editing) return;
+  if (e.target.closest('.dock, .plan, .status')) return;
+  if (e.target.closest('.linkx')) { removeSelected(); return; }
+  const x = e.target.closest('.x');
+  if (x) { cancelConnect(); deselect(); userRemove(x.closest('.card').dataset.id); return; }
+  const dot = e.target.closest('.dot');
+  if (dot) { const id = dot.closest('.card').dataset.id; if (connectFrom === id) { cancelConnect(); status(null); } else startConnect(id); return; }
+  const hit = e.target.closest('.hit');
+  if (hit) { if (connectFrom) { cancelConnect(); status(null); } selectEdge(hitMap.get(hit)); return; }
+  const card = e.target.closest('.card');
+  if (card && connectFrom) { finishConnect(card.dataset.id); return; }
+  if (connectFrom) status(null);
+  cancelConnect(); deselect();
+});
+board.addEventListener('pointermove', e => {
+  if (!connectFrom || !tempPath) return;
+  const r = board.getBoundingClientRect();
+  pointerW = { x: (e.clientX - r.left - cam.tx) / cam.s, y: (e.clientY - r.top - cam.ty) / cam.s };
+  drawTemp();
+});
 
 /* ---------- prompt dock ---------- */
 const syncSend = () => sendBtn.classList.toggle('idle', !input.value.trim());
@@ -710,29 +1508,35 @@ dock.addEventListener('submit', e => {
   e.preventDefault();
   const v = input.value.trim();
   if (!v) return;
-  build(v);
+  if (editing && flow) submitAgent(v);
+  else build(v);
 });
 $('chips').addEventListener('click', e => {
   const c = e.target.closest('.chip');
   if (!c) return;
+  if (c.dataset.cmd) { input.value = c.dataset.cmd; syncSend(); submitAgent(c.dataset.cmd); return; }
   const ex = EXAMPLES[+c.dataset.i];
   input.value = ex.prompt; syncSend();
   setAttached(ex.img);
   build(ex.prompt, { img: ex.img });
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) setEditing(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (connectFrom) { cancelConnect(); status(null); }
+    else if (selEdge) deselect();
+    else if (editing) setEditing(false);
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selEdge && document.activeElement !== input) { e.preventDefault(); removeSelected(); }
+});
 
 /* ---------- resize ---------- */
-let lastMode = null;
 new ResizeObserver(() => {
-  const m = mode();
   dock.classList.add('nomove');
   layout(false);
   requestAnimationFrame(() => dock.classList.remove('nomove'));
-  lastMode = m;
 }).observe(board);
 
-/* ---------- demo ---------- */
+/* ---------- demo: campaign prompt -> workflow -> one milo edit -> save, then loop ---------- */
 let demoOn = false, demoTimers = [], typing = false, interacted = false;
 const laterD = (fn, ms) => demoTimers.push(setTimeout(fn, ms));
 
@@ -748,39 +1552,50 @@ function typeText(text, done) {
   }
   laterD(() => { typing = false; done(); }, t + 380);
 }
-
-function demoStep(k) {
+function press(btn, fn) {
+  btn.classList.add('pressed');
+  laterD(() => { btn.classList.remove('pressed'); fn(); }, 160);
+}
+function demoRun() {
   if (!demoOn) return;
-  const ex = EXAMPLES[k % EXAMPLES.length];
+  const ex = EXAMPLES[DEMO_EX];
   world.classList.add('fade');
   laterD(() => {
     clearBoard();
     world.classList.remove('fade');
     input.value = ''; syncSend();
+    renderChips();
     layout(false);
     setAttached(ex.img);
-    laterD(() => typeText(ex.prompt, () => {
-      sendBtn.classList.add('pressed');
-      laterD(() => {
-        sendBtn.classList.remove('pressed');
-        field.classList.remove('typing');
-        input.scrollLeft = 0;
-        const dur = build(ex.prompt, { img: ex.img });
-        laterD(() => demoStep(k + 1), dur + 3000);
-      }, 140);
-    }), 450);
+    laterD(() => typeText(ex.prompt, () => press(sendBtn, () => {
+      field.classList.remove('typing');
+      input.scrollLeft = 0;
+      const dur = build(ex.prompt, { img: ex.img });
+      laterD(() => press(editBtn, () => {
+        setEditing(true);
+        laterD(() => typeText(DEMO_EDIT, () => press(sendBtn, () => {
+          field.classList.remove('typing');
+          submitAgent(DEMO_EDIT);
+          laterD(() => press(runBtn, () => {
+            saveFlow(false);
+            laterD(demoRun, 6500);
+          }), 2900);
+        })), 700);
+      }), dur + 2200);
+    })), 450);
   }, flow ? 140 : 0);
 }
 function startDemo() {
   if (demoOn || interacted) return;
   demoOn = true;
-  demoStep(0);
+  demoRun();
 }
 function stopDemo() {
   if (!demoOn) return;
   demoOn = false;
   demoTimers.forEach(clearTimeout); demoTimers = [];
-  field.classList.remove('typing'); sendBtn.classList.remove('pressed');
+  field.classList.remove('typing');
+  [sendBtn, editBtn, runBtn].forEach(b => b.classList.remove('pressed'));
   world.classList.remove('fade');
   if (typing) { typing = false; input.value = ''; syncSend(); }
 }
@@ -792,6 +1607,7 @@ window.addEventListener('keydown', onUser, true);
 const params = new URLSearchParams(location.search);
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+renderChips();
 layout(false);
 
 ready.then(() => {
@@ -799,11 +1615,15 @@ ready.then(() => {
   const state = params.get('state');
   const promptParam = params.get('prompt');
   if (state || promptParam) {
-    const ex = EXAMPLES[Math.max(0, Math.min(2, (+params.get('ex') || 1) - 1))];
+    const ex = EXAMPLES[Math.max(0, Math.min(EXAMPLES.length - 1, (+params.get('ex') || 1) - 1))];
     const text = promptParam || ex.prompt;
     input.value = text; syncSend();
     build(text, { instant: true, img: promptParam ? undefined : ex.img });
-    if (state === 'edit') setEditing(true);
+    if (state === 'edit' || state === 'editsaved') {
+      setEditing(true);
+      params.getAll('cmd').forEach(c => submitAgent(c, true));
+    }
+    if (state === 'editsaved') saveFlow(true);
     if (state === 'saved') runFlow(true);
     return;
   }
