@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prompt → workflow · cre[ai]tion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f0f0; --card:#fff; --fg:#000; --muted:#808080; --border:#c0c0c0;
+  --ai:#ff8000; --ai-h:#e67300; --wash:rgba(0,0,0,.06);
+  --shadow:0 1px 2px rgba(0,0,0,.04); --ease:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:Montserrat,Inter,Arial,system-ui,sans-serif;font-size:14px;line-height:1.4;
+  text-transform:lowercase;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button{font:inherit;color:inherit;text-transform:inherit;background:none;border:0;cursor:pointer}
+.ic{display:block;flex:none}
+
+.app{position:relative;height:100%;display:flex;flex-direction:column}
+
+/* top bar */
+.top{height:48px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.logo svg{height:24px;width:auto;display:block}
+.tabs{display:flex;gap:0}
+.tabs span{padding:7px 16px;border-radius:999px;font-size:13px;font-weight:500;line-height:1;color:var(--fg)}
+.tabs span.on{background:var(--fg);color:var(--bg)}
+.zoom{justify-self:end;font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* board */
+.board{position:relative;flex:1;min-height:0;overflow:hidden;
+  background-image:radial-gradient(circle,rgba(0,0,0,.13) 1px,transparent 1.4px);
+  background-size:24px 24px;background-position:12px 12px}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity 120ms ease}
+.world.cam{transition:transform 200ms var(--ease),opacity 120ms ease}
+.world.fade{opacity:0}
+.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.link{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke 200ms ease}
+.link.drawn{stroke-dashoffset:0;transition:stroke-dashoffset 260ms var(--ease),stroke 200ms ease}
+.link.instant{transition:stroke 200ms ease}
+.link.on{stroke:var(--ai)}
+.port{fill:#fff;stroke:var(--muted);stroke-width:1.5;opacity:0;transition:opacity 120ms ease,stroke 200ms ease}
+.port.drawn{opacity:1}
+.port.on{stroke:var(--ai)}
+
+/* cards */
+.card{position:absolute;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
+  opacity:0;transform:scale(.98);transform-origin:50% 50%;
+  transition:opacity 200ms var(--ease),transform 200ms var(--ease),border-color 120ms ease}
+.card.in{opacity:1;transform:none}
+.card.active{border-color:var(--ai)}
+.card.out{opacity:0;transition:opacity 120ms ease}
+.start .hd{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.start .thumb{width:100%;overflow:hidden;border-radius:0 0 11px 11px;background:#e6e6e6}
+.start .thumb img,.att img,.pstart img{width:100%;height:100%;object-fit:cover;display:block}
+
+.step{width:208px;padding:12px}
+.step .hd{display:flex;align-items:center;gap:8px;height:20px;margin-bottom:8px}
+.step .n{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;min-width:8px}
+.step .t{font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .sug{display:flex;align-items:center;gap:4px;height:14px;margin:-4px 0 8px 16px;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.step .sug .ic{color:var(--ai)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;height:28px}
+.row+.row{margin-top:4px}
+.row .k{flex:none;font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.row .v{min-width:0;font-size:12px;font-weight:500;background:var(--bg);border-radius:999px;padding:5px 10px;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:999px;display:none;place-items:center;transition:background 120ms ease}
+.x:hover{background:var(--wash)}
+.x:active{transform:scale(.96)}
+.editing .step .x{display:grid}
+.editing .step .hd{padding-right:24px}
+
+/* empty state */
+.empty{position:absolute;left:var(--cx,50%);top:var(--cy,45%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--muted);font-size:13px;font-weight:500;text-align:center;transition:opacity 120ms ease;pointer-events:none;width:max-content;max-width:90%}
+.empty svg{height:40px;width:auto;color:var(--border)}
+.has-flow .empty{opacity:0}
+
+/* status + saved pill */
+.status{position:absolute;top:16px;left:var(--cx,50%);transform:translateX(-50%);height:32px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow);
+  font-size:12px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms ease;max-width:calc(100% - 24px)}
+.status.in{opacity:1}
+.status .ic{color:var(--ai)}
+.status .txt{overflow:hidden;text-overflow:ellipsis}
+.status .flowic{width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:color-mix(in srgb,var(--ai) 14%,#fff);color:var(--ai)}
+.status .flowic .ic{color:var(--ai)}
+.sheet .status{top:12px}
+
+/* plan panel */
+.plan{position:absolute;top:16px;right:16px;max-height:calc(100% - 32px);width:288px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
+  padding:20px;display:flex;flex-direction:column;gap:16px;
+  opacity:0;transform:translateX(12px);pointer-events:none;visibility:hidden;
+  transition:opacity 200ms var(--ease),transform 200ms var(--ease),visibility 0s linear 200ms}
+.plan.in{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity 200ms var(--ease),transform 200ms var(--ease)}
+.plan.instant{transition:none}
+.ph{display:flex;align-items:center;gap:8px}
+.ph .ic{color:var(--ai)}
+.ph h2{font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.psub{font-size:12px;color:var(--muted);margin-top:-8px}
+.pstart{display:flex;align-items:center;gap:12px}
+.pstart .pthumb{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none;background:#e6e6e6}
+.pt{font-size:13px;font-weight:600}
+.ps{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psteps{list-style:none;display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;scrollbar-width:none}
+.psteps li{display:grid;grid-template-columns:16px 1fr;column-gap:8px;align-items:baseline}
+.psteps .n{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.psteps li>div{min-width:0}
+.psum{display:none;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-8px}
+.pnote{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pnote[hidden]{display:none}
+.pbtns{display:flex;flex-direction:column;gap:8px}
+.psave{display:flex;flex-direction:column;gap:6px}
+.psave .k{font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.psave .v{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:500;min-width:0}
+.psave .v span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .psave{display:none}
+
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:transparent;font-size:13px;font-weight:500;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  transition:background 120ms ease,border-color 120ms ease,color 120ms ease,transform 80ms ease}
+.btn:hover{background:var(--wash)}
+.btn:active{transform:scale(.98)}
+.btn.ai{background:var(--ai);border-color:var(--ai);color:#fff}
+.btn.ai:hover{background:var(--ai-h);border-color:var(--ai-h)}
+.btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
+.btn.busy{pointer-events:none}
+.btn.done{pointer-events:none}
+
+/* sheet mode (narrow) */
+.sheet .plan{top:auto;left:12px;right:12px;width:auto;bottom:calc(var(--dock-h,60px) + 20px);padding:14px 16px;gap:10px;transform:translateY(8px)}
+.sheet .plan.in{transform:none}
+.sheet .psub,.sheet .pstart,.sheet .psteps{display:none}
+.sheet .psum{display:block;margin-top:-6px}
+.sheet .ph h2{font-size:14px}
+.sheet .pbtns{flex-direction:row}
+.sheet .pbtns .btn{flex:1 1 auto;height:36px;padding:0 12px;font-size:12px}
+.sheet .pnote{margin-top:-6px}
+.sheet .plan.editing .psum{display:none}
+
+/* dock */
+.dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(600px,calc(100% - 32px));
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:left 200ms var(--ease),width 200ms var(--ease)}
+.dock.nomove{transition:none}
+.chips{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:30px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12px;font-weight:500;line-height:1;
+  transition:background 120ms ease,transform 80ms ease}
+.chip:hover{background:color-mix(in srgb,#000 6%,#fff)}
+.chip:active{transform:scale(.98)}
+.field{width:100%;height:48px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:999px;
+  padding:0 6px;box-shadow:var(--shadow);transition:border-color 120ms ease}
+.field:focus-within,.field.typing{border-color:var(--fg)}
+.att{width:36px;height:36px;border-radius:999px;overflow:hidden;flex:none;background:#e6e6e6}
+.field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--fg);text-transform:none}
+.field input::placeholder{color:var(--muted);font-weight:400}
+.send{width:36px;height:36px;border-radius:999px;background:var(--ai);color:#fff;display:grid;place-items:center;flex:none;transition:background 120ms ease,transform 80ms ease,opacity 120ms ease}
+.send:hover{background:var(--ai-h)}
+.send:active,.send.pressed{transform:scale(.94)}
+.send.idle{opacity:.4}
+.sheet .dock{bottom:12px;width:calc(100% - 24px)}
+.sheet .field{height:44px}
+.sheet .att,.sheet .send{width:32px;height:32px}
+.sheet.has-flow .chips{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .card,.world,.world.cam,.plan,.dock,.link.drawn{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="logo" aria-label="cre[ai]tion">
+      <svg viewBox="110 112 120 116" aria-hidden="true"><path fill="currentColor" d="M117.87,220h27.4v-8.85h-17.91v-82.3h17.91v-8.85h-27.4v100ZM194.73,128.85h17.8v82.3h-17.8v8.85h27.4v-100h-27.4v8.85Z"/></svg>
+    </div>
+    <nav class="tabs" aria-label="workspace"><span>feed</span><span class="on">board</span><span>lab</span></nav>
+    <div class="zoom" id="zoom" aria-label="zoom"></div>
+  </header>
+
+  <main class="board" id="board">
+    <div class="world" id="world"><svg class="links" id="links" width="1" height="1" aria-hidden="true"></svg></div>
+
+    <div class="empty" id="empty">
+      <svg viewBox="110 112 120 116" aria-hidden="true"><path fill="currentColor" d="M117.87,220h27.4v-8.85h-17.91v-82.3h17.91v-8.85h-27.4v100ZM194.73,128.85h17.8v82.3h-17.8v8.85h27.4v-100h-27.4v8.85Z"/></svg>
+      <p>describe the steps. we'll draw the workflow.</p>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <aside class="plan" id="plan" aria-label="review the plan">
+      <div class="ph"><span id="ph-ic"></span><h2>review the plan</h2></div>
+      <p class="psub" id="psub"></p>
+      <div class="pstart">
+        <span class="pthumb"><img id="pimg" alt="start image"></span>
+        <div style="min-width:0"><div class="pt">start image</div><div class="ps" id="pnoun"></div></div>
+      </div>
+      <ol class="psteps" id="psteps"></ol>
+      <p class="psum" id="psum"></p>
+      <p class="pnote" id="pnote" hidden></p>
+      <div class="psave"><span class="k">saves as</span><div class="v"><span id="pname-ic"></span><span id="pname"></span></div></div>
+      <div class="pbtns">
+        <button class="btn" id="edit" type="button">edit steps</button>
+        <button class="btn ai" id="run" type="button">run and save workflow</button>
+      </div>
+    </aside>
+
+    <form class="dock" id="dock" autocomplete="off">
+      <div class="chips" id="chips" aria-label="examples"></div>
+      <div class="field" id="field">
+        <span class="att" title="selected image"><img id="att" alt="selected image"></span>
+        <input id="q" type="text" placeholder="describe a workflow…" aria-label="describe a workflow" spellcheck="false">
+        <button class="send idle" id="send" type="submit" aria-label="draw workflow"></button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- assets ---------- */
+const ASSET = 'https://anqiwang-dev.github.io/portfolio-assets/clips/creaition/';
+// w/h = start-card thumbnail box; the portrait crop keeps the board-card chrome baked into the source out of frame
+const IMG = {
+  look:     { src: ASSET + 'wf-b-start.webp',   noun: 'look',    w: 124, h: 200, full: 'transform:scale(1.03);transform-origin:50% 20%', mini: 'transform:scale(1.6);transform-origin:50% 22%' },
+  espresso: { src: ASSET + 'lab-original.webp', noun: 'machine', w: 200, h: 148, full: '', mini: 'object-position:60% 50%' },
+  suit:     { src: ASSET + 'wf-a-start.webp',   noun: 'look',    w: 124, h: 200, full: 'transform:scale(1.03);transform-origin:50% 20%', mini: 'transform:scale(1.6);transform-origin:50% 22%' },
+};
+const EXAMPLES = [
+  { chip: 'leather jacket film',  prompt: 'turn the jacket brown leather, then make a 5-second film',    img: 'look' },
+  { chip: '3 espresso colorways', prompt: 'make 3 colorways of this espresso machine for a spring launch', img: 'espresso' },
+  { chip: 'studio background',    prompt: 'remove the background, then put it on a beige studio set',    img: 'suit' },
+];
+
+/* ---------- icons (phosphor-style, 1.5 stroke) ---------- */
+const P = {
+  sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16.5v4M16.5 18.5h4"/>',
+  up:      '<path d="M12 19V5.5M5.5 12L12 5.5 18.5 12"/>',
+  x:       '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  check:   '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  image:   '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 15l-4.5-4.5-9 9"/>',
+  flow:    '<rect x="3" y="4" width="7.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="6.5" rx="1.5"/><path d="M10.5 7.25h2.25a2.5 2.5 0 0 1 2.5 2.5v3.75"/>',
+};
+const ic = (n, s = 16) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- parser: prompt -> steps ---------- */
+const NUM = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twelve:12, fifteen:15, twenty:20, thirty:30 };
+const NUMW = '(\\d+(?:\\.\\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty)';
+const toNum = w => /^\d/.test(w) ? +w : NUM[w];
+const COLORS = 'black white grey gray brown tan beige cream ivory camel sand navy blue red green olive sage khaki pink rose yellow orange purple lilac burgundy maroon teal mint silver gold bronze charcoal chocolate cognac'.split(' ');
+const ADJ = new Set(COLORS.concat('dark light pale deep soft matte glossy brushed polished washed raw quilted distressed vegan patent smooth textured warm cool dusty'.split(' ')));
+const MATERIALS = 'leather suede denim wool velvet linen silk satin cotton knit tweed corduroy canvas nylon mesh felt fur shearling metal steel aluminum aluminium chrome brass copper titanium wood walnut oak bamboo ceramic glass marble stone concrete terrazzo plastic acrylic rubber cork'.split(' ');
+const VERBS = 'make|turn|remove|put|place|add|upscale|create|generate|change|recolou?r|animate|render|swap|replace|film|give|lay|arrange|convert|cut|isolate|sketch|explore|try|show|paint|dye|set';
+
+function splitPhrases(text) {
+  const t = text.toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d"]/g, '')
+    .replace(/\s+/g, ' ').trim();
+  const parts = t.split(/\s*(?:,?\s*\band then\b|,?\s*\bthen\b|,?\s*\bafter that\b|,?\s*\bfinally\b|;|,|\.(?=\s|$)|\u2192|->)\s*/);
+  const andVerb = new RegExp('\\s+and\\s+(?=(?:' + VERBS + ')\\b)');
+  const out = [];
+  for (const p of parts) {
+    if (!p) continue;
+    for (let q of p.split(andVerb)) {
+      q = q.replace(/^(?:and|also|please|first|next|lastly)\s+/, '').replace(/\s+please$/, '').trim();
+      if (q.replace(/[^a-z0-9]/g, '').length >= 2) out.push(q);
+    }
+  }
+  return out;
+}
+
+const S = (type, title, short, rows, extra) => Object.assign({ type, title, short, rows }, extra || {});
+
+function stepFor(ph) {
+  const has = re => re.test(ph);
+  const words = ph.split(/\s+/).map(w => w.replace(/[^a-z0-9:\-]/g, ''));
+
+  // background: remove
+  if ((has(/\b(background|backdrop|bg)\b/) && has(/\b(remove|cut ?out|delete|clear|drop|erase|transparent|isolate|without)\b/)) || has(/\b(cut ?out|isolate)\b/))
+    return S('cutout', 'remove background', 'cutout', [['keep', 'subject'], ['output', 'transparent png']]);
+
+  // place on board
+  if (has(/\b(board|side by side|lay ?(?:it |them )?out|layout|grid|arrange|moodboard|compare)\b/))
+    return S('board', 'place on board', 'board', [['layout', has(/\bgrid\b/) ? 'grid' : 'side by side']]);
+
+  // background: new scene
+  if (has(/\b(background|backdrop)\b/) || has(/\b(put|place|set|drop)\b.*\b(on|onto|in|into|against)\b/)) {
+    const m = ph.match(/\b(?:onto|on|into|in|against|with|to)\s+(?:an?\s+|the\s+)?(.+)$/);
+    let scene = m ? m[1].replace(/^front of (?:an?\s+|the\s+)?/, '').trim() : '';
+    if (!scene || /^(background|backdrop)$/.test(scene)) scene = 'from prompt';
+    const short = /studio/.test(scene) ? 'studio' : scene === 'from prompt' ? 'scene' : scene.split(' ').pop();
+    return S('scene', 'new background', short, [['scene', scene], ['light', 'match subject']]);
+  }
+
+  // colorways
+  if (has(/\bcolou?r ?ways?\b|\bcolou?r (?:options|versions|variants)\b|\bpalettes?\b/)) {
+    const m = ph.match(new RegExp(NUMW + '\\s+(?:[a-z]+\\s+)?(?:colou?r ?ways?|colou?rs|options|versions|variants|palettes?)\\b'));
+    const f = ph.match(/\bfor (?:an?\s+|the\s+|our\s+)?(.+)$/);
+    const rows = [['count', String(m ? toNum(m[1]) : 3)]];
+    rows.push(f ? ['setting', f[1]] : ['palette', 'auto']);
+    return S('colorways', 'colorways', 'colorways', rows);
+  }
+
+  // video
+  const durRe = new RegExp(NUMW + '\\s*-?\\s*(?:seconds?|secs?|s)\\b');
+  if (has(/\b(video|film|clip|animate|animation|motion|movie|reel)\b/) || has(new RegExp(NUMW + '\\s*-?\\s*(?:seconds?|secs?)\\b'))) {
+    const d = ph.match(durRe);
+    const ratio = (ph.match(/\b(9:16|16:9|1:1|4:5|vertical|square|wide)\b/) || [])[1] || 'adaptive';
+    const rows = [['duration', (d ? toNum(d[1]) : 5) + ' s'], ['ratio', ratio]];
+    const mo = ph.match(/\b(turntable|orbit|360|push-?in|zoom(?:-?in)?|pan|walk(?:s|ing)?|slow[- ]?mo(?:tion)?|crane|spin(?:s|ning)?)\b/);
+    if (mo) rows.push(['motion', mo[1].replace(/^walk.*/, 'walk').replace(/^spin.*/, 'spin').replace(/^slow.*/, 'slow motion')]);
+    const short = has(/\bfilm\b/) ? 'film' : has(/\bclip\b/) ? 'clip' : 'video';
+    return S('video', 'make video', short, rows);
+  }
+
+  // material
+  const mi = words.findIndex(w => MATERIALS.includes(w));
+  if (mi >= 0 || has(/\b(material|fabric|texture|finish)\b/)) {
+    let mat;
+    if (mi >= 0) {
+      let s = mi;
+      while (s > 0 && ADJ.has(words[s - 1]) && mi - s < 2) s--;
+      mat = words.slice(s, mi + 1).join(' ');
+    } else {
+      const m = ph.match(/\b(?:to|into|in|with)\s+(?:an?\s+|the\s+)?(.+)$/);
+      mat = m ? m[1] : 'from prompt';
+    }
+    const rows = [['material', mat]];
+    const tg = target(ph);
+    if (tg) rows.push(['applies to', tg]);
+    return S('material', 'edit material', mi >= 0 ? words[mi] : mat.split(' ').pop(), rows);
+  }
+
+  // single recolor
+  const ci = words.findIndex(w => COLORS.includes(w));
+  if (ci >= 0 && has(/\b(make|turn|paint|recolou?r|change|dye|in)\b/)) {
+    let e = ci, s = ci;
+    while (e + 1 < words.length && COLORS.includes(words[e + 1])) e++;
+    if (s > 0 && ADJ.has(words[s - 1])) s--;
+    const rows = [['color', words.slice(s, e + 1).join(' ')]];
+    const tg = target(ph);
+    if (tg) rows.push(['applies to', tg]);
+    return S('recolor', 'recolor', words[e], rows);
+  }
+
+  // upscale
+  if (has(/\b(upscale|sharpen|enhance|hi-?res|high[- ]res(?:olution)?|4k|2k|8k)\b/))
+    return S('upscale', 'upscale', 'upscale', [['size', (ph.match(/\b(2k|4k|8k)\b/) || [])[1] || '4k']]);
+
+  // variations
+  if (has(/\b(variations?|variants?|versions|alternatives|options|explore|iterations?)\b/)) {
+    const m = ph.match(new RegExp(NUMW + '\\s+(?:[a-z]+\\s+)?(?:variations?|variants?|versions|alternatives|options|iterations?)\\b'));
+    const strength = has(/\b(bold|wild|radical|very different)\b/) ? 'bold' : has(/\b(subtle|slight|minor|small)\b/) ? 'subtle' : 'medium';
+    return S('variations', 'variations', 'variations', [['count', String(m ? toNum(m[1]) : 4)], ['strength', strength]]);
+  }
+
+  // 3d
+  if (has(/\b(3d|3-d|three-?d)\b/))
+    return S('3d', 'make 3d', '3d', [['format', 'glb'], ['texture', 'pbr']]);
+
+  // sketch
+  if (has(/\b(sketch|line drawing|drawing|line art)\b/))
+    return S('sketch', 'to sketch', 'sketch', [['style', 'line']]);
+
+  // fallback
+  const last = words.filter(w => /[a-z]/.test(w)).pop() || 'edit';
+  return S('edit', 'edit', last, [['prompt', ph]]);
+}
+
+function target(ph) {
+  const m = ph.match(/\b(?:the|this|its|her|his)\s+([a-z]+)/);
+  if (!m) return null;
+  const w = m[1];
+  if (ADJ.has(w) || MATERIALS.includes(w) || /^(material|fabric|texture|finish|whole|entire|image|photo|picture|color|colour)$/.test(w)) return null;
+  return w;
+}
+
+function parse(text) {
+  const steps = splitPhrases(text).map(stepFor).slice(0, 6);
+  const last = steps[steps.length - 1];
+  if (last && (last.type === 'colorways' || last.type === 'variations') && steps.length < 6)
+    steps.push(S('board', 'place on board', 'board', [['layout', 'side by side']], { suggested: true }));
+  return steps;
+}
+
+function pickImage(text, fallback) {
+  const t = text.toLowerCase().trim();
+  const ex = EXAMPLES.find(e => e.prompt === t);
+  if (ex) return ex.img;
+  if (/espresso|coffee|machine|appliance|kettle/.test(t)) return 'espresso';
+  if (/\b(suit|blazer|trousers)\b/.test(t)) return 'suit';
+  return fallback;
+}
+
+/* ---------- dom ---------- */
+const $ = id => document.getElementById(id);
+const app = $('app'), board = $('board'), world = $('world'), svg = $('links');
+const statusEl = $('status'), plan = $('plan'), dock = $('dock'), field = $('field'), input = $('q');
+const sendBtn = $('send'), editBtn = $('edit'), runBtn = $('run'), zoomEl = $('zoom');
+const SVGNS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+sendBtn.innerHTML = ic('up', 18);
+$('ph-ic').innerHTML = ic('sparkle', 16);
+$('pname-ic').innerHTML = ic('flow', 14);
+$('chips').innerHTML = EXAMPLES.map((e, i) => `<button type="button" class="chip" data-i="${i}" title="${esc(e.prompt)}">${esc(e.chip)}</button>`).join('');
+
+let attached = 'look';
+function setAttached(k) { attached = k; $('att').src = IMG[k].src; $('att').style.cssText = IMG[k].mini; }
+setAttached('look');
+
+/* ---------- state ---------- */
+let flow = null;          // { img, steps, cards:[el], links:[{path,a,b}], pos }
+let editing = false, running = false, saved = false;
+let buildTimers = [];
+const laterB = (fn, ms) => buildTimers.push(setTimeout(fn, ms));
+const clearBuild = () => { buildTimers.forEach(clearTimeout); buildTimers = []; };
+
+const flowName = () => [IMG[flow.img].noun].concat(flow.steps.map(s => s.short)).join(' \u2192 ');
+
+/* ---------- layout ---------- */
+const mode = () => board.clientWidth >= 820 ? 'side' : 'sheet';
+
+function flowArea() {
+  const bw = board.clientWidth, bh = board.clientHeight, dh = dock.offsetHeight;
+  if (mode() === 'side') {
+    const top = 64, right = flow ? 320 : 16;
+    return { x: 16, y: top, w: bw - 16 - right, h: bh - top - (dh + 32) };
+  }
+  const top = 52, ph = flow ? plan.offsetHeight + 8 : 0;
+  return { x: 12, y: top, w: bw - 24, h: bh - top - (dh + 12 + ph + 12) };
+}
+
+function place() {
+  const m = mode(), bw = board.clientWidth;
+  app.classList.toggle('sheet', m === 'sheet');
+  app.classList.toggle('side', m === 'side');
+  app.classList.toggle('has-flow', !!flow);
+  app.style.setProperty('--dock-h', dock.offsetHeight + 'px');
+  const a = flowArea();
+  if (m === 'side') {
+    dock.style.left = (a.x + a.w / 2) + 'px';
+    dock.style.width = Math.min(600, a.w - (flow ? 0 : 16)) + 'px';
+  } else {
+    dock.style.left = (bw / 2) + 'px';
+    dock.style.width = (bw - 24) + 'px';
+  }
+  board.style.setProperty('--cx', (a.x + a.w / 2) + 'px');
+  board.style.setProperty('--cy', (a.y + a.h / 2) + 'px');
+  return a;
+}
+
+// grid layout: cols = n is one row, cols = 1 is one column, anything between snakes (row 2 runs right to left)
+function computeGrid(cols) {
+  const n = flow.cards.length, rows = Math.ceil(n / cols);
+  const GX = 48, GY = cols === 1 ? 32 : 28, ST = cols === 1 ? 16 : (rows > 1 ? 12 : 20);
+  const cells = flow.cards.map((el, i) => {
+    const r = Math.floor(i / cols);
+    let c = i % cols;
+    if (r % 2) c = cols - 1 - c;
+    return { i, r, c, w: el.offsetWidth, h: el.offsetHeight };
+  });
+  const colW = Array(cols).fill(0), rowH = Array(rows).fill(0);
+  cells.forEach(k => { colW[k.c] = Math.max(colW[k.c], k.w); rowH[k.r] = Math.max(rowH[k.r], k.h); });
+  const colX = [], rowY = [];
+  colW.reduce((x, w, c) => { colX[c] = x; return x + w + GX; }, 0);
+  rowH.reduce((y, h, r) => { rowY[r] = y; return y + h + GY + (cols > 1 ? 2 * ST : 0); }, 0);
+  return cells.map(k => {
+    const off = k.i === 0 ? 0 : (k.i % 2 ? -ST : ST);
+    return {
+      x: colX[k.c] + (colW[k.c] - k.w) / 2 + (cols === 1 ? off : 0),
+      y: rowY[k.r] + (rowH[k.r] - k.h) / 2 + (cols > 1 ? off : 0),
+      w: k.w, h: k.h, r: k.r,
+    };
+  });
+}
+function bboxOf(pos) {
+  const x0 = Math.min(...pos.map(p => p.x)), y0 = Math.min(...pos.map(p => p.y));
+  const x1 = Math.max(...pos.map(p => p.x + p.w)), y1 = Math.max(...pos.map(p => p.y + p.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+const scaleFor = (bb, a) => Math.max(0.1, Math.min(1, a.w / bb.w, a.h / bb.h));
+
+function layout(animateCam) {
+  const a = place();
+  if (!flow) { zoomEl.textContent = ''; return; }
+  const n = flow.cards.length, options = [];
+  for (let cols = n; cols >= 1; cols--) {
+    const pos = computeGrid(cols), bb = bboxOf(pos);
+    options.push({ cols, pos, bb, s: scaleFor(bb, a) });
+  }
+  // keep one row while it stays readable; otherwise take the fewest rows that come close to the best fit
+  const best = Math.max(...options.map(o => o.s));
+  const pick = options.find(o => o.s >= Math.min(best, 0.9) - 1e-6);
+  const { pos, bb, s } = pick;
+  flow.pos = pos;
+  pos.forEach((p, i) => { const el = flow.cards[i]; el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; });
+  drawLinks();
+  const tx = a.x + (a.w - bb.w * s) / 2 - bb.x * s;
+  const ty = a.y + (a.h - bb.h * s) / 2 - bb.y * s;
+  world.classList.toggle('cam', !!animateCam && !RM);
+  world.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  zoomEl.textContent = Math.round(s * 100) + '%';
+}
+
+function drawLinks() {
+  const pos = flow.pos;
+  flow.links.forEach((L, k) => {
+    const p = pos[k], q = pos[k + 1];
+    if (!q) return;
+    let x1, y1, x2, y2, d;
+    if (p.r !== q.r) {
+      x1 = p.x + p.w / 2; y1 = p.y + p.h; x2 = q.x + q.w / 2; y2 = q.y;
+      const c = (y2 - y1) / 2;
+      d = `M${x1},${y1} C${x1},${y1 + c} ${x2},${y2 - c} ${x2},${y2}`;
+    } else {
+      const right = q.x >= p.x;
+      x1 = right ? p.x + p.w : p.x; y1 = p.y + p.h / 2;
+      x2 = right ? q.x : q.x + q.w; y2 = q.y + q.h / 2;
+      const c = (x2 - x1) / 2;
+      d = `M${x1},${y1} C${x1 + c},${y1} ${x2 - c},${y2} ${x2},${y2}`;
+    }
+    L.path.setAttribute('d', d);
+    L.a.setAttribute('cx', x1); L.a.setAttribute('cy', y1);
+    L.b.setAttribute('cx', x2); L.b.setAttribute('cy', y2);
+  });
+}
+
+/* ---------- cards ---------- */
+function startCard(k) {
+  const el = document.createElement('div');
+  el.className = 'card start';
+  el.style.width = IMG[k].w + 'px';
+  el.innerHTML = `<div class="hd">${ic('image', 14)}<span>start image</span></div>
+    <div class="thumb" style="height:${IMG[k].h}px"><img alt="start image" src="${IMG[k].src}" style="${IMG[k].full}"></div>`;
+  return el;
+}
+function stepCard(st, i) {
+  const el = document.createElement('div');
+  el.className = 'card step';
+  el.innerHTML = `<div class="hd"><span class="n">${i + 1}</span><span class="t">${esc(st.title)}</span></div>${st.suggested ? `<div class="sug">${ic('sparkle', 12)}suggested</div>` : ''}
+    ${st.rows.map(([k, v]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v" title="${esc(v)}">${esc(v)}</span></div>`).join('')}
+    <button type="button" class="x" aria-label="remove step">${ic('x', 14)}</button>`;
+  return el;
+}
+function makeLink() {
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('class', 'link'); path.setAttribute('pathLength', '1');
+  const a = document.createElementNS(SVGNS, 'circle'), b = document.createElementNS(SVGNS, 'circle');
+  [a, b].forEach(c => { c.setAttribute('r', '3.5'); c.setAttribute('class', 'port'); });
+  svg.append(path, a, b);
+  return { path, a, b };
+}
+const drawLink = (L, instant) => {
+  if (instant) L.path.classList.add('instant');
+  L.path.classList.add('drawn'); L.a.classList.add('drawn'); L.b.classList.add('drawn');
+};
+
+/* ---------- plan panel ---------- */
+function renderPlan() {
+  const n = flow.steps.length;
+  $('psub').textContent = `we turned your prompt into ${n} step${n > 1 ? 's' : ''}.`;
+  $('pimg').src = IMG[flow.img].src; $('pimg').style.cssText = IMG[flow.img].mini;
+  $('pnoun').textContent = IMG[flow.img].noun;
+  $('psteps').innerHTML = flow.steps.map((s, i) =>
+    `<li><span class="n">${i + 1}</span><div><div class="pt">${esc(s.title)}${s.suggested ? ' <span class="ps" style="display:inline;font-weight:500">· suggested</span>' : ''}</div><div class="ps">${esc(s.rows.map(r => r[1]).join(' · '))}</div></div></li>`).join('');
+  $('pname').textContent = flowName();
+  $('psum').textContent = `${n} step${n > 1 ? 's' : ''} · ${flowName()}`;
+  const note = $('pnote');
+  note.hidden = !editing;
+  note.innerHTML = n > 1 ? `remove a step with ${ic('x', 12)} on its card.` : 'one step left. add more with a new prompt.';
+}
+function showPlan(instant) {
+  renderPlan();
+  plan.classList.toggle('instant', !!instant || RM);
+  plan.classList.add('in');
+}
+function setEditing(on) {
+  editing = !!on && !!flow && !running && !saved;
+  app.classList.toggle('editing', editing && flow && flow.steps.length > 1);
+  board.classList.toggle('editing', editing && flow && flow.steps.length > 1);
+  editBtn.textContent = editing ? 'done' : 'edit steps';
+  plan.classList.toggle('editing', editing);
+  if (flow) { renderPlan(); layout(true); }
+}
+function resetPanelButtons() {
+  editBtn.disabled = false; editBtn.textContent = 'edit steps';
+  runBtn.className = 'btn ai'; runBtn.innerHTML = 'run and save workflow';
+}
+
+function status(html) {
+  if (html == null) { statusEl.classList.remove('in'); return; }
+  statusEl.innerHTML = html; statusEl.classList.add('in');
+}
+
+/* ---------- build ---------- */
+const T0 = 150, STEP = 350;
+
+function clearBoard(fade) {
+  clearBuild();
+  editing = running = saved = false;
+  board.classList.remove('editing');
+  plan.classList.remove('in', 'editing');
+  status(null);
+  resetPanelButtons();
+  [...world.querySelectorAll('.card')].forEach(c => c.remove());
+  svg.innerHTML = '';
+  flow = null;
+}
+
+function build(text, opt = {}) {
+  const instant = !!opt.instant || RM;
+  const steps = parse(text);
+  clearBoard();
+  if (!steps.length) {
+    layout();
+    status(`${ic('sparkle', 14)}<span class="txt">name a step, like "make a 5-second film"</span>`);
+    laterB(() => status(null), 2600);
+    return 0;
+  }
+  const img = opt.img || pickImage(text, attached);
+  setAttached(img);
+  flow = { img, steps, cards: [], links: [] };
+  flow.cards.push(startCard(img));
+  steps.forEach((s, i) => flow.cards.push(stepCard(s, i)));
+  flow.cards.forEach(el => world.appendChild(el));
+  for (let i = 1; i < flow.cards.length; i++) flow.links.push(makeLink());
+  renderPlan();
+  layout(false);
+
+  if (instant) {
+    flow.cards.forEach(el => el.classList.add('in'));
+    flow.links.forEach(L => drawLink(L, true));
+    showPlan(true);
+    return 0;
+  }
+  const n = flow.cards.length;
+  status(`${ic('sparkle', 14)}<span class="txt">drawing ${steps.length} step${steps.length > 1 ? 's' : ''}…</span>`);
+  flow.cards.forEach((el, i) => {
+    const t = T0 + i * STEP;
+    if (i > 0) laterB(() => drawLink(flow.links[i - 1]), t - 290);
+    laterB(() => {
+      flow.cards.forEach(c => c.classList.remove('active'));
+      el.classList.add('in');
+      if (i > 0) el.classList.add('active');
+    }, t);
+  });
+  const end = T0 + (n - 1) * STEP + 420;
+  laterB(() => { flow.cards.forEach(c => c.classList.remove('active')); status(null); showPlan(); }, end);
+  return end + 200;
+}
+
+/* ---------- edit + run ---------- */
+world.addEventListener('click', e => {
+  const x = e.target.closest('.x');
+  if (!x || !flow || !editing || flow.steps.length < 2) return;
+  const card = x.closest('.card');
+  const idx = flow.cards.indexOf(card);
+  if (idx < 1) return;
+  card.classList.add('out');
+  setTimeout(() => {
+    if (!flow || flow.cards[idx] !== card) return;
+    card.remove();
+    flow.cards.splice(idx, 1);
+    flow.steps.splice(idx - 1, 1);
+    const L = flow.links.pop();
+    L.path.remove(); L.a.remove(); L.b.remove();
+    flow.cards.slice(1).forEach((c, i) => { c.querySelector('.n').textContent = i + 1; });
+    setEditing(editing);
+  }, RM ? 0 : 120);
+});
+
+editBtn.addEventListener('click', () => setEditing(!editing));
+
+function runFlow(instant) {
+  if (!flow || running || saved) return;
+  setEditing(false);
+  running = true;
+  editBtn.disabled = true;
+  runBtn.classList.add('busy');
+  const n = flow.steps.length, per = instant ? 0 : 600;
+  flow.steps.forEach((s, i) => laterB(() => {
+    runBtn.textContent = `running ${i + 1} of ${n}…`;
+    flow.cards.forEach(c => c.classList.remove('active'));
+    flow.cards[i + 1].classList.add('active');
+    const L = flow.links[i];
+    L.path.classList.add('on'); L.a.classList.add('on'); L.b.classList.add('on');
+  }, i * per));
+  laterB(() => {
+    running = false; saved = true;
+    flow.cards.forEach(c => c.classList.remove('active'));
+    runBtn.className = 'btn done';
+    runBtn.innerHTML = `${ic('check', 16)}saved`;
+    status(`<span class="flowic">${ic('flow', 14)}</span><span class="txt">saved to library · ${esc(flowName())}</span>`);
+  }, n * per + (instant ? 0 : 200));
+}
+runBtn.addEventListener('click', () => runFlow(false));
+
+/* ---------- prompt dock ---------- */
+const syncSend = () => sendBtn.classList.toggle('idle', !input.value.trim());
+input.addEventListener('input', syncSend);
+dock.addEventListener('submit', e => {
+  e.preventDefault();
+  const v = input.value.trim();
+  if (!v) return;
+  build(v);
+});
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  const ex = EXAMPLES[+c.dataset.i];
+  input.value = ex.prompt; syncSend();
+  setAttached(ex.img);
+  build(ex.prompt, { img: ex.img });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) setEditing(false); });
+
+/* ---------- resize ---------- */
+let lastMode = null;
+new ResizeObserver(() => {
+  const m = mode();
+  dock.classList.add('nomove');
+  layout(false);
+  requestAnimationFrame(() => dock.classList.remove('nomove'));
+  lastMode = m;
+}).observe(board);
+
+/* ---------- demo ---------- */
+let demoOn = false, demoTimers = [], typing = false, interacted = false;
+const laterD = (fn, ms) => demoTimers.push(setTimeout(fn, ms));
+
+function typeText(text, done) {
+  typing = true;
+  field.classList.add('typing');
+  input.value = ''; syncSend();
+  let i = 0, t = 0;
+  for (const ch of text) {
+    const k = i++;
+    t += 34 + ((k * 37) % 29) + (ch === ' ' ? 22 : 0) + (ch === ',' ? 180 : 0);
+    laterD(() => { input.value = text.slice(0, k + 1); syncSend(); input.scrollLeft = input.scrollWidth; }, t);
+  }
+  laterD(() => { typing = false; done(); }, t + 380);
+}
+
+function demoStep(k) {
+  if (!demoOn) return;
+  const ex = EXAMPLES[k % EXAMPLES.length];
+  world.classList.add('fade');
+  laterD(() => {
+    clearBoard();
+    world.classList.remove('fade');
+    input.value = ''; syncSend();
+    layout(false);
+    setAttached(ex.img);
+    laterD(() => typeText(ex.prompt, () => {
+      sendBtn.classList.add('pressed');
+      laterD(() => {
+        sendBtn.classList.remove('pressed');
+        field.classList.remove('typing');
+        input.scrollLeft = 0;
+        const dur = build(ex.prompt, { img: ex.img });
+        laterD(() => demoStep(k + 1), dur + 3000);
+      }, 140);
+    }), 450);
+  }, flow ? 140 : 0);
+}
+function startDemo() {
+  if (demoOn || interacted) return;
+  demoOn = true;
+  demoStep(0);
+}
+function stopDemo() {
+  if (!demoOn) return;
+  demoOn = false;
+  demoTimers.forEach(clearTimeout); demoTimers = [];
+  field.classList.remove('typing'); sendBtn.classList.remove('pressed');
+  world.classList.remove('fade');
+  if (typing) { typing = false; input.value = ''; syncSend(); }
+}
+const onUser = e => { if (!e.isTrusted) return; interacted = true; stopDemo(); };
+window.addEventListener('pointerdown', onUser, true);
+window.addEventListener('keydown', onUser, true);
+
+/* ---------- boot ---------- */
+const params = new URLSearchParams(location.search);
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+layout(false);
+
+ready.then(() => {
+  layout(false);
+  const state = params.get('state');
+  const promptParam = params.get('prompt');
+  if (state || promptParam) {
+    const ex = EXAMPLES[Math.max(0, Math.min(2, (+params.get('ex') || 1) - 1))];
+    const text = promptParam || ex.prompt;
+    input.value = text; syncSend();
+    build(text, { instant: true, img: promptParam ? undefined : ex.img });
+    if (state === 'edit') setEditing(true);
+    if (state === 'saved') runFlow(true);
+    return;
+  }
+  if (params.get('demo') === '1') { setTimeout(startDemo, 400); return; }
+  if (inFrame && params.get('demo') !== '0') {
+    const go = () => setTimeout(startDemo, 600);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); }
+      }, { threshold: 0.35 });
+      io.observe(document.body);
+    } else go();
+  }
+});
+})();
+</script>
+</body>
+</html>
