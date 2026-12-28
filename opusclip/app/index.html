@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body.pl{background:var(--pl-ground);color:var(--pl-ink);font-family:var(--pl-font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.pl-stage{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:24px 56px;padding:24px}
+.pl-stage{min-height:100vh;min-height:100dvh;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:24px 56px;padding:24px}
 .pl-slot{position:relative;flex:none}
 .pl-guide{width:330px;flex:none;margin-right:96px;display:flex;flex-direction:column}
 .pl-guide p{margin:0}
@@ -106,7 +106,20 @@ body.noframe .mac-lid{position:static;padding:0;border-radius:0;box-shadow:none;
 body.noframe .mac-screen{border-radius:0}
 
 /* phones and narrow windows: the guide goes under the laptop */
-@media (max-width:1099px){
+/* smaller laptops and embeds: same side-by-side layout, tighter, the laptop scales down */
+@media (max-width:1279px) and (min-width:700px){
+  .pl-stage{gap:24px 28px;padding:16px}
+  .pl-guide{width:280px;margin-right:8px}
+  .clickme .note{display:none}
+}
+/* short windows and embeds: a tighter guide so it fits beside the laptop without scrolling */
+@media (max-height:720px) and (min-width:700px){
+  .g-screen{margin-top:16px}.g-tour{margin-top:14px}.g-parts{margin-top:4px}
+  .g-parts li,.g-step{padding:2px 0}.g-steps{margin-top:6px}
+  .g-note{margin-top:10px!important;font-size:11.5px;line-height:15px}.g-links{margin-top:10px!important;gap:4px}
+}
+/* phones only: the guide goes under the laptop */
+@media (max-width:699px){
   .pl-stage{flex-direction:column;justify-content:flex-start;gap:28px;padding:28px 16px 40px}
   .pl-guide{margin-right:0;width:min(100%,520px)}
   .clickme .note{display:none}
@@ -961,8 +974,8 @@ button.erow:hover{background:rgba(255,255,255,.07)}
     </section>
     <p class="g-note">Brand Kits and Templates from Link shipped. Video Ready and Swap were in development when my internship ended. Saving at export is a prototype.</p>
     <p class="g-links">
-      <a class="pl-link" href="https://anqiwang.framer.website/projects/opusclip" target="_top">the case study <svg width="8" height="12" viewBox="0 0 8 12"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
-      <a class="pl-link quiet" id="gBare" href="?noframe">without the frame</a>
+      <a class="pl-link" href="https://anqiwang.framer.website/projects/opusclip" target="_blank" rel="noopener">the case study <svg width="8" height="12" viewBox="0 0 8 12"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+      <a class="pl-link quiet" id="gBare" href="?noframe" target="_blank" rel="noopener">without the frame</a>
     </p>
   </aside>
 </div>
@@ -1374,7 +1387,7 @@ function applyChange(i,txt,quiet){
 $('#msgs').addEventListener('click',e=>{
   const rc=e.target.closest('.rchip[data-grp]'); if(rc){ e.stopPropagation(); selGroup(rc.dataset.grp,true); return; }
   const rh=e.target.closest('.rcpt .rh'); if(rh){ rh.parentElement.classList.toggle('open'); return; }
-  const sg=e.target.closest('[data-sug]'); if(sg){ const inp=$('#cinIn'); inp.value=sg.dataset.sug; inp.focus(); $('#cinSend').classList.add('go'); return; }
+  const sg=e.target.closest('[data-sug]'); if(sg){ const inp=$('#cinIn'); inp.value=sg.dataset.sug; inp.focus({preventScroll:true}); $('#cinSend').classList.add('go'); return; }
   const tl=e.target.closest('.tlink[data-tl]'); if(tl){ e.stopPropagation(); const i=+tl.dataset.tl; S.group='fx'; S.only=true; paintSug('fx'); stepTo(i); }
 });
 $('#msgs').addEventListener('mouseover',e=>{ const tl=e.target.closest('.tlink[data-tl]'); $$('#rowFx .clip').forEach(c=>c.classList.toggle('lit',!!tl&&c.dataset.i===tl.dataset.tl)); });
@@ -1402,7 +1415,7 @@ $('#canvas').addEventListener('click',e=>{ closeSwap(); if(e.target.closest('#ex
 $('#cin').addEventListener('click',e=>{ if(e.target.closest('#cRefX')){ clearChip(); return; } if(e.target.closest('#cinSend')){ sendTurn(); return; } if(e.target.closest('.gb')) dead('That menu'); });
 $('#cinIn').addEventListener('input',e=>$('#cinSend').classList.toggle('go',!!e.target.value.trim()));
 $('#cinIn').addEventListener('keydown',e=>{ if(e.key==='Enter') sendTurn(); });
-$('#askAgent').addEventListener('click',()=>$('#cinIn').focus());
+$('#askAgent').addEventListener('click',()=>$('#cinIn').focus({preventScroll:true}));
 $$('[data-dead]').forEach(b=>b.addEventListener('click',()=>dead(b.dataset.dead)));
 document.addEventListener('keydown',e=>{ if(S.screen!=='editor'||document.activeElement===$('#cinIn')) return;
   if(e.key==='Escape') clearSel(); if(S.group&&e.key==='ArrowRight') stepTo(S.sel+1); if(S.group&&e.key==='ArrowLeft') stepTo(S.sel-1); });
@@ -1449,8 +1462,10 @@ function layout(){
   const SW=1440, SH=830, LW=SW+42, LH=SH+70+42, BW=Math.round(LW*1.1), BH=24, BX=(BW-LW)/2;
   wrap.style.width=SW+'px'; wrap.style.height=SH+'px'; app.style.width=SW+'px'; app.style.height=SH+'px'; app.style.transform='';
   lid.style.width=LW+'px'; lid.style.height=LH+'px'; base.style.width=BW+'px'; base.style.height=BH+'px'; base.style.top=(LH-2)+'px'; base.style.left=(-BX)+'px';
-  const vw=document.documentElement.clientWidth, vh=innerHeight, stacked=vw<1100;
-  const aw=stacked?vw-32:vw-330-96-56-48, ah=stacked?1e9:vh-48;
+  const vw=document.documentElement.clientWidth, vh=innerHeight, stacked=vw<700;
+  const gd=$('#guide'), st=getComputedStyle($('#plStage')), gs=getComputedStyle(gd), px=v=>parseFloat(v)||0;
+  const side=gd.offsetWidth+px(gs.marginRight)+px(st.columnGap)+px(st.paddingLeft)+px(st.paddingRight);
+  const aw=stacked?vw-32:vw-side, ah=stacked?1e9:vh-px(st.paddingTop)-px(st.paddingBottom);
   const k=Math.max(.15,Math.min(aw/BW,ah/(LH+BH),1));
   mac.style.transform=`scale(${k})`; mac.style.left=(BX*k)+'px'; slot.style.width=(BW*k)+'px'; slot.style.height=((LH+BH)*k)+'px'; K=k; afterLayout();
 }
@@ -1486,17 +1501,25 @@ const G={step:1,part:-1,run:null,stage:1,dirty:false,used:false};
 window.__cues=[]; window.__marks=[];
 function setStep(n,silent){ G.step=n; G.part=-1; paintGuide(); if(!NOFRAME||true){ try{ history.replaceState(null,'',location.pathname+location.search+'#step-'+n); }catch(e){} }
   if(!silent) window.__cues.push({step:n,t:performance.now()}); }
+/* the guide's buttons are built once and only restyled after that: rebuilding them between a press and its
+   release (a press also stops a running demo) would swallow the click */
+const PLAY='<svg width="9" height="11" viewBox="0 0 10 12"><path d="M1 1 L9 6 L1 11 Z"/></svg>';
+function buildGuide(){
+  $('#gShow').innerHTML=PLAY+'<span class="lb">show me</span>';
+  $('#gAll').innerHTML=PLAY+'<span class="lb">watch the whole journey</span>';
+  $('#gSteps').innerHTML=STEPS.map((x,i)=>{ const n=i+1;
+    const b=`<button class="pl-btnr g-step${x.key?' key':''}" data-step="${n}"><span class="n">${n}</span><span class="t">${x.title}</span><span class="st">${x.st}</span></button>`;
+    return x.key?`<li class="g-steprow">${b}<button class="pl-btnr g-key" data-key="${n}">show me</button></li>`:`<li>${b}</li>`; }).join('');
+}
 function paintGuide(){ const s=STEPS[G.step-1];
   $('#gTitle').textContent=s.screen; $('#gSt').textContent=s.st;
   $('#gParts').innerHTML=s.parts.map((p,i)=>`<li class="${i===G.part?'on':''}"><i>${'abc'[i]}</i><span>${p}</span></li>`).join('');
   const r=G.run, stepRun=r&&r.mode==='step', jr=r&&r.mode==='journey';
-  const gs=$('#gShow'); gs.classList.toggle('stop',!!stepRun); gs.innerHTML=stepRun?'stop':'<svg width="9" height="11" viewBox="0 0 10 12"><path d="M1 1 L9 6 L1 11 Z"/></svg>show me';
+  const gs=$('#gShow'); gs.classList.toggle('stop',!!stepRun); gs.querySelector('svg').style.display=stepRun?'none':''; gs.querySelector('.lb').textContent=stepRun?'stop':'show me';
   $('#clickme').classList.toggle('quiet',G.used||!!r);
-  const ga=$('#gAll'); ga.classList.toggle('stop',!!jr);
-  ga.innerHTML=jr?'<span>stop</span>':`<svg width="10" height="12" viewBox="0 0 10 12"><path d="M1 1 L9 6 L1 11 Z"/></svg><span>${G.step>1&&G.step<6?'play from here':'watch the whole journey'}</span>`;
-  $('#gSteps').innerHTML=STEPS.map((x,i)=>{ const n=i+1;
-    const b=`<button class="pl-btnr g-step${n===G.step?' on':''}${x.key?' key':''}" data-step="${n}"><span class="n">${n}</span><span class="t">${x.title}</span><span class="st">${x.st}</span></button>`;
-    return x.key?`<li class="g-steprow">${b}<button class="pl-btnr g-key" data-key="${n}">show me</button></li>`:`<li>${b}</li>`; }).join('');
+  const ga=$('#gAll'); ga.classList.toggle('stop',!!jr); ga.querySelector('svg').style.display=jr?'none':'';
+  ga.querySelector('.lb').textContent=jr?'stop':(G.step>1&&G.step<6?'play from here':'watch the whole journey');
+  $$('#gSteps .g-step').forEach(b=>b.classList.toggle('on',+b.dataset.step===G.step));
 }
 function setPart(i){ G.part=i; $$('#gParts li').forEach((li,j)=>li.classList.toggle('on',j===i)); }
 
@@ -1524,10 +1547,10 @@ class Tour{
   press(){ cur.classList.add('down'); setTimeout(()=>cur.classList.remove('down'),160);
     ring.animate([{transform:'scale(.45)',opacity:1},{transform:'scale(1.35)',opacity:0}],{duration:460,easing:'ease-out'}); }
   async click(t,ms=800,fx,fy){ const p=await this.move(t,ms,fx,fy); await this.sleep(140); const hit=document.elementFromPoint(p.x,p.y); const el=(hit&&p.e.contains(hit))?hit:p.e;
-    this.press(); ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(k=>this.fire(el,k,p.x,p.y)); if(/INPUT/.test(el.tagName)) el.focus(); await this.sleep(240); return el; }
+    this.press(); ['pointerdown','mousedown','pointerup','mouseup','click'].forEach(k=>this.fire(el,k,p.x,p.y)); if(/INPUT/.test(el.tagName)) el.focus({preventScroll:true}); await this.sleep(240); return el; }
   async hover(t,ms=700,fx,fy){ const p=await this.move(t,ms,fx,fy); const hit=document.elementFromPoint(p.x,p.y)||p.e; ['pointerover','mouseover','mouseenter','mousemove'].forEach(k=>this.fire(hit,k,p.x,p.y)); return hit; }
   unhover(el){ if(el) ['mouseout','mouseleave'].forEach(k=>this.fire(el,k,CUR.x,CUR.y)); }
-  async type(sel,text,cps=20){ const e=document.querySelector(sel); e.focus(); e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}));
+  async type(sel,text,cps=20){ const e=document.querySelector(sel); e.focus({preventScroll:true}); e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}));
     for(const ch of text){ e.value+=ch; e.dispatchEvent(new Event('input',{bubbles:true})); await this.sleep(1000/cps); } }
   async drag(sel,f0,f1,ms=1200){ const p0=await this.move(sel,700,f0,.5), el=document.querySelector(sel); await this.sleep(120); this.press(); this.fire(el,'pointerdown',p0.x,p0.y);
     const p1=this.pt(sel,f1,.5), t0=performance.now();
@@ -1596,13 +1619,15 @@ async function runJourney(from,loop){
 /* a real click or key press anywhere stops the guide; a real click in the product makes the next run start fresh */
 ['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,e=>{ if(!e.isTrusted) return;
   if(e.target.closest&&e.target.closest('#film')) return;
+  const t=e.target.closest&&e.target.closest('#gShow,#gAll'), r=G.run;
+  G.stopBtn=(r&&t&&((t.id==='gShow'&&r.mode==='step')||(t.id==='gAll'&&r.mode==='journey')))?t:null;
   if(G.run) stopRun(); if(e.target.closest&&e.target.closest('#app')) G.dirty=true; },{capture:true,passive:true}));
 /* the guide follows a visitor who clicks around on their own */
 function inferStep(){ if(S.sheet==='kitsave'||S.exp!=='none') return 6; if(S.screen==='editor') return (S.chip!=null||S.change||S.turns)?5:4;
   if(S.sheet==='preset') return S.edit?2:1; if(S.applied) return 3; return 1; }
 app.addEventListener('click',e=>{ if(!e.isTrusted) return; setTimeout(()=>{ const n=inferStep(); if(n!==G.step) setStep(n,true); },60); },true);
-$('#gShow').addEventListener('click',()=>{ if(G.run&&G.run.mode==='step') return; runStep(G.step); });
-$('#gAll').addEventListener('click',()=>{ if(G.run&&G.run.mode==='journey') return; runJourney(G.step>1&&G.step<6?G.step:1,false); });
+$('#gShow').addEventListener('click',e=>{ if(G.stopBtn===e.currentTarget){ G.stopBtn=null; return; } if(G.run&&G.run.mode==='step') return; runStep(G.step); });
+$('#gAll').addEventListener('click',e=>{ if(G.stopBtn===e.currentTarget){ G.stopBtn=null; return; } if(G.run&&G.run.mode==='journey') return; runJourney(G.step>1&&G.step<6?G.step:1,false); });
 $('#gSteps').addEventListener('click',e=>{ const k=e.target.closest('[data-key]'); if(k){ runStep(+k.dataset.key); return; }
   const b=e.target.closest('[data-step]'); if(!b) return; const n=+b.dataset.step; SETUP[n](); G.stage=n; G.dirty=false; setStep(n,true); });
 /* watch now: the recording of this step */
@@ -1618,7 +1643,7 @@ $('#filmX').addEventListener('click',()=>{ const v=$('#filmVid'); v.pause(); $('
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#film').classList.contains('on')) $('#filmX').click(); });
 
 /* ================================================================ boot */
-paintRuler(); paintSegs(); resetAll(); layout();
+buildGuide(); paintRuler(); paintSegs(); resetAll(); layout();
 const m=/#step-([1-6])/.exec(location.hash||'');
 if(m){ const n=+m[1]; SETUP[n](); G.stage=n; setStep(n,true); } else setStep(1,true);
 window.__oc={S,SETUP,runStep,runJourney,stopRun,layout,G};
