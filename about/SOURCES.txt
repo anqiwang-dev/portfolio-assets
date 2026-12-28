@@ -1,2 +1,3 @@
 snowboard.mp4 / snowboard.jpg: cropped loop from Mixkit video 7353 (https://mixkit.co/free-stock-video/snowboard/), Mixkit Stock Video Free License.
 sciarc.svg: SCI-Arc wordmark from the header of https://www.sciarc.edu/ (paths unchanged, fill set to #16161A), downloaded 2026-12-27 with her OK.
+sciarc-mark.svg: the same SCI-Arc wordmark, white, centred in a #16161A circle for the round About pill icon.
