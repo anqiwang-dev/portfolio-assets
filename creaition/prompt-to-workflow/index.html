@@ -255,8 +255,8 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <button class="linkx" id="linkx" type="button" aria-label="remove link"></button>
 
-    <aside class="plan" id="plan" aria-label="review the plan">
-      <div class="ph"><span id="ph-ic"></span><h2 id="ph-title">review the plan</h2></div>
+    <aside class="plan" id="plan" aria-label="milo's workflow">
+      <div class="ph"><span id="ph-ic"></span><h2 id="ph-title">milo's workflow</h2></div>
       <p class="psub" id="psub"></p>
       <div class="pstart">
         <span class="pthumb"><img id="pimg" alt="start image"></span>
@@ -309,9 +309,10 @@ const EXAMPLES = [
   { chip: '3 espresso colorways', prompt: 'make 3 colorways of this espresso machine for a spring launch', img: 'espresso' },
   { chip: 'studio background',    prompt: 'remove the background, then put it on a beige studio set',    img: 'suit' },
   { chip: 'spring campaign',      prompt: 'make a campaign for 5 of our products for the spring show, with different views and people holding them', img: 'campaign' },
+  { chip: 'trench coat look',     prompt: 'I want to make a workflow: swap the model, turn the jacket into a trench coat, change the inner layer to a black knit, make it brown leather, then make a 5-second film', img: 'look' },
 ];
-const CHIP_ORDER = [3, 0, 1, 2];
-const DEMO_EX = 3, DEMO_EDIT = 'add a close-up of the texture';
+const CHIP_ORDER = [4, 3, 0, 1];
+const DEMO_EX = 4, DEMO_EDIT = 'add a close-up of the leather';
 
 /* ---------- icons (phosphor-style, 1.5 stroke) ---------- */
 const P = {
@@ -357,6 +358,24 @@ const S = (type, title, short, rows, extra) => Object.assign({ type, title, shor
 function stepFor(ph) {
   const has = re => re.test(ph);
   const words = ph.split(/\s+/).map(w => w.replace(/[^a-z0-9:\-]/g, ''));
+
+  // her ask (2026-12-29): a harder fashion workflow - new model, new garment shape, new inner layer, close-up
+  if (has(/\b(model|wearer|talent)\b/) && has(/\b(swap|change|replace|new|different|another)\b/))
+    return S('model', 'swap model', 'model', [['keep', 'the outfit'], ['model', 'new model']]);
+  if (has(/\b(inner layer|inner|underneath|base layer)\b/)) {
+    const m = ph.match(/\b(?:to|into|with|for)\s+(?:an?\s+|the\s+)?(.+)$/);
+    return S('layer', 'change inner layer', 'inner layer', [['inner layer', m ? m[1] : 'from prompt']]);
+  }
+  if (has(/\b(shape|silhouette|trench|blazer|cropped|oversized|longline)\b/) && has(/\b(turn|into|change|make|reshape)\b/)) {
+    const m = ph.match(/\binto\s+(?:an?\s+|the\s+)?(.+?)(?:\s+shape)?$/);
+    const tg = target(ph), rows = [['shape', m ? m[1] : 'from prompt']];
+    if (tg) rows.push(['applies to', tg]);
+    return S('shape', 'change shape', m ? m[1].split(' ').pop() : 'shape', rows);
+  }
+  if (has(/\bclose-?\s?up\b|\bdetail shot\b|\bmacro\b/)) {
+    const m = ph.match(/\bof (?:the\s+)?(.+)$/);
+    return S('closeup', 'close-up', 'close-up', [['framing', 'macro'], ['subject', m ? m[1] : 'detail']]);
+  }
 
   // background: remove
   if ((has(/\b(background|backdrop|bg)\b/) && has(/\b(remove|cut ?out|delete|clear|drop|erase|transparent|isolate|without)\b/)) || has(/\b(cut ?out|isolate)\b/))
@@ -972,13 +991,13 @@ function renderPlan() {
   const nProds = flow.nodes.filter(m => m.type === 'product').length;
   plan.classList.toggle('camp', camp);
   plan.classList.toggle('dense', camp);
-  $('ph-title').textContent = saved ? 'workflow saved' : editing ? 'edit with milo' : 'review the plan';
+  $('ph-title').textContent = saved ? 'workflow saved' : editing ? 'edit with milo' : 'milo\'s workflow';
   $('ph-ic').innerHTML = ic(saved ? 'check' : 'sparkle', 16);
   plan.classList.toggle('saved', saved);
   $('psub').textContent = saved ? `run it again on new ${camp ? 'products' : 'images'} anytime.`
     : editing ? 'tell milo what to change, or edit the board.'
     : camp ? `we drew ${n} steps for ${plural(nProds, 'product')}${flow.asked > nProds ? ` (${nProds} of ${flow.asked} shown)` : ''}.`
-    : `we turned your prompt into ${plural(n, 'step')}.`;
+    : `milo turned your request into ${plural(n, 'step')}.`;
   $('pimg').src = IMG[flow.img].src; $('pimg').style.cssText = IMG[flow.img].mini;
   $('pnoun').textContent = IMG[flow.img].noun;
   $('psteps').innerHTML = items.map((s, i) =>
@@ -1030,6 +1049,7 @@ function suggestions() {
     else if (!m) out.push(['add people holding them', 'add people holding them']);
   } else {
     const st = topo().filter(n => !isInput(n));
+    if (has('material') && !has('closeup')) out.push(['add a close-up', DEMO_EDIT]);
     if (!has('upscale')) out.push(['add a 4k upscale', 'add a 4k upscale']);
     if (!has('video')) out.push(['add a 5-second film', 'add a 5-second film']);
     if (st.length > 1) { const l = st[st.length - 1]; out.push(['remove the ' + l.short, 'remove the ' + l.short]); }
@@ -1277,6 +1297,8 @@ const ALIAS = {
   view: ['view', 'angle'],
   model: ['model', 'models', 'held', 'holding', 'people', 'person', 'hands', 'hand', 'lifestyle'],
   closeup: ['close-up', 'closeup', 'close', 'texture', 'detail', 'macro'],
+  shape: ['shape', 'trench', 'coat', 'silhouette'],
+  layer: ['inner', 'layer', 'knit'],
   set: ['background', 'backdrop', 'scene', 'set'],
   layouts: ['layout', 'layouts', 'ratio', 'ratios', 'crop', 'crops', 'format', 'formats'],
   film: ['film', 'video', 'clip', 'motion', 'reel', 'movie'],
@@ -1360,6 +1382,9 @@ function cmdAdd(t) {
     P = set ? [set.id] : lay ? preds(lay.id) : [];
     Sx = boardN ? [boardN.id] : [];
     at = lay ? flow.nodes.indexOf(lay) + 1 : flow.nodes.length;
+  } else if (n.type === 'closeup') {
+    const mat = [...flow.nodes].reverse().find(m => m.type === 'material') || flow.nodes.filter(m => !isInput(m) && m.type !== 'video').pop();
+    P = mat ? [mat.id] : []; Sx = []; at = flow.nodes.length; n.suggested = true;
   } else {
     const after = t.match(/\bafter (?:the\s+)?(.+)$/), before = t.match(/\bbefore (?:the\s+)?(.+)$/);
     const anchorA = after && matchNode(cleanRef(after[1])), anchorB = before && matchNode(cleanRef(before[1]));
@@ -1571,6 +1596,7 @@ function demoRun() {
       field.classList.remove('typing');
       input.scrollLeft = 0;
       const dur = build(ex.prompt, { img: ex.img });
+      laterD(() => sayMilo('<b>milo</b>: want a close-up of the leather too? it shows the material better.', 2600), dur + 600);
       laterD(() => press(editBtn, () => {
         setEditing(true);
         laterD(() => typeText(DEMO_EDIT, () => press(sendBtn, () => {
