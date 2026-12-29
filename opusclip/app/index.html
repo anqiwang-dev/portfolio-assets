@@ -576,12 +576,13 @@ body.noframe .mac-screen{border-radius:0}
 .cliptip.on{opacity:1}
 .cliptip b{color:#cfe6ff;font-weight:600}
 .cliptip small{color:var(--tx-2);font-size:11px}
-.swappop{position:absolute;z-index:61;width:284px;padding:12px;border-radius:12px;background:#15171c;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px rgba(0,0,0,.55);animation:pop .16s var(--ease)}
+.swappop{position:absolute;z-index:61;width:372px;padding:12px;border-radius:12px;background:#15171c;border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 44px rgba(0,0,0,.55);animation:pop .16s var(--ease)}
 .swappop .t{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--tx-2);font:400 12px/15px var(--ui)}
 .swappop .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .swappop .g button{border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 6px;background:#0e0e0e;text-align:center}
 .swappop .g button:hover{border-color:#7cc0ff80;background:#12161c}
 .swappop .g i{display:grid;place-items:center;height:30px;border-radius:6px;background:#1c1c1c;margin-bottom:6px;color:#cfe6ff;font-style:normal}
+.swappop .g .art{display:block;position:relative;aspect-ratio:9/13;border-radius:6px;overflow:hidden;background:#101012;margin-bottom:6px}
 .swappop .g small{font:400 10.5px/1.2 var(--ui);color:var(--tx-2)}
 .expcard{position:absolute;right:12px;top:52px;z-index:30;width:340px;padding:8px;border-radius:22px;background:#2a2a2a;box-shadow:0 12px 32px rgba(0,0,0,.5);animation:pop .18s var(--ease)}
 .expcard .eh{position:relative;overflow:hidden;border-radius:16px;padding:22px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#3a3430}
@@ -1405,9 +1406,13 @@ $('#insp').addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.c
   if(a==='remove'){ const L=lane(S.group); if(L.length<=1){ toast('Keep at least one'); return; } const gone=L.splice(S.sel,1)[0]; const g=S.group; paintTimeline(false); stepTo(Math.min(S.sel,L.length-1));
     if(g==='fx'){ const rc=$('.rchip[data-grp="fx"] u'); if(rc) rc.textContent=FX.length; } toast(`Removed the ${g==='fx'?'effect':'caption'} at ${fmt(gone.t)}`); } });
 function openSwap(btn){ closeSwap(); if(S.group!=='fx'){ toast('Swap works on effects in this prototype'); return; }
-  const P=['Zoom in','Punch-in','Slide','Whip pan','Shake','Slow push']; const pop=document.createElement('div'); pop.className='swappop'; pop.id='swapPop';
-  pop.innerHTML=`<div class="t"><span>Swap effect template</span><span>✕</span></div><div class="g">${P.map(n=>`<button data-sw="${n}"><i>✦</i><small>${n}</small></button>`).join('')}</div>`;
-  app.appendChild(pop); const r=toApp(btn.getBoundingClientRect()); pop.style.left=Math.max(8,r.x+r.w-284)+'px'; pop.style.top=(r.y-pop.offsetHeight-10)+'px';
+  /* 2026-12-29: real effect previews from the library, not placeholder icons */
+  const P=['zoom','beatz','cut','sweep','frame','chap'].map(id=>[id,fxName(id)]); const pk=applied(); const pop=document.createElement('div'); pop.className='swappop'; pop.id='swapPop';
+  pop.innerHTML=`<div class="t"><span>Swap effect template</span><span>✕</span></div><div class="g">${P.map(([id,n])=>`<button data-sw="${n}" data-fx="${id}"><span class="art">${fxArt(id,pk)}</span><small>${n}</small></button>`).join('')}</div>`;
+  app.appendChild(pop); const r=toApp(btn.getBoundingClientRect()); pop.style.left=Math.max(8,r.x+r.w-pop.offsetWidth)+'px'; pop.style.top=(r.y-pop.offsetHeight-10)+'px';
+  pop.querySelectorAll('[data-fx]').forEach(b=>{ const art=b.querySelector('.art'), id=b.dataset.fx;
+    b.addEventListener('mouseenter',()=>{ art.innerHTML=fxArt(id,pk,{play:true}); });
+    b.addEventListener('mouseleave',()=>{ art.innerHTML=fxArt(id,pk); }); });
   pop.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('[data-sw]'); if(b){ const i=S.sel; FX[i].n2=b.dataset.sw; FX[i].z=1.2; paintTimeline(false); stepTo(i); toast(`Swapped to ${b.dataset.sw}`); } closeSwap(); }); }
 function closeSwap(){ const p=$('#swapPop'); if(p) p.remove(); }
 $('#canvas').addEventListener('click',e=>{ closeSwap(); if(e.target.closest('#expCard')||e.target.closest('#doExport')) return; $('#expCard').classList.add('hide');
