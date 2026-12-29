@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .has-flow .empty{opacity:0}
 
 /* status + saved pill */
-.status{position:absolute;top:16px;left:var(--cx,50%);transform:translateX(-50%);height:32px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;
+.status{position:absolute;top:auto;bottom:calc(var(--dockh,64px) + 20px);left:var(--cx,50%);transform:translateX(-50%);height:32px;padding:0 14px 0 10px;display:flex;align-items:center;gap:8px;
   background:var(--card);border:1px solid var(--border);border-radius:999px;box-shadow:var(--shadow);
   font-size:12px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms ease;max-width:calc(100% - 24px)}
 .status.in{opacity:1}
@@ -129,7 +129,8 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .status .txt{overflow:hidden;text-overflow:ellipsis}
 .status .flowic{width:22px;height:22px;border-radius:999px;display:grid;place-items:center;background:color-mix(in srgb,var(--ai) 14%,#fff);color:var(--ai)}
 .status .flowic .ic{color:var(--ai)}
-.sheet .status{top:12px}
+.sheet .status{bottom:calc(var(--dockh,64px) + 16px)}
+.has-flow:not(.editing) .chips{display:none}
 
 /* plan panel */
 .plan{position:absolute;top:16px;right:16px;max-height:calc(100% - 32px);width:288px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
@@ -199,7 +200,7 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
 .sheet .plan.editing .psum{display:none}
 
 /* dock */
-.dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(600px,calc(100% - 32px));
+.dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 32px));
   display:flex;flex-direction:column;align-items:center;gap:8px;transition:left 200ms var(--ease),width 200ms var(--ease)}
 .dock.nomove{transition:none}
 .chips{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:0 2px}
@@ -208,18 +209,19 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
   transition:background 120ms ease,transform 80ms ease}
 .chip:hover{background:color-mix(in srgb,#000 6%,#fff)}
 .chip:active{transform:scale(.98)}
-.field{width:100%;height:48px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:999px;
+.field{width:100%;min-height:48px;display:flex;align-items:flex-end;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:24px;
   padding:0 6px;box-shadow:var(--shadow);transition:border-color 120ms ease}
 .field:focus-within,.field.typing{border-color:var(--fg)}
 .att{width:36px;height:36px;border-radius:999px;overflow:hidden;flex:none;background:#e6e6e6}
-.field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:inherit;font-size:14px;font-weight:500;color:var(--fg);text-transform:none}
-.field input::placeholder{color:var(--muted);font-weight:400}
+.field textarea{flex:1;min-width:0;height:20px;max-height:84px;margin:13px 0;padding:0;border:0;outline:0;background:none;resize:none;overflow:hidden;font:inherit;font-size:14px;line-height:20px;font-weight:500;color:var(--fg);text-transform:none}
+.field .att,.field .send{margin:6px 0}
+.field textarea::placeholder{color:var(--muted);font-weight:400}
 .send{width:36px;height:36px;border-radius:999px;background:var(--ai);color:#fff;display:grid;place-items:center;flex:none;transition:background 120ms ease,transform 80ms ease,opacity 120ms ease}
 .send:hover{background:var(--ai-h)}
 .send:active,.send.pressed{transform:scale(.94)}
 .send.idle{opacity:.4}
 .sheet .dock{bottom:12px;width:calc(100% - 24px)}
-.sheet .field{height:44px}
+.sheet .field{min-height:44px}
 .sheet .att,.sheet .send{width:32px;height:32px}
 .sheet.has-flow .chips{display:none}
 .sheet.has-flow.editing .chips{display:flex}
@@ -276,7 +278,7 @@ button{font:inherit;color:inherit;text-transform:inherit;background:none;border:
       <div class="chips" id="chips" aria-label="examples"></div>
       <div class="field" id="field">
         <span class="att" id="attw" title="selected image"><img id="att" alt="selected image"><svg class="milo" viewBox="110 112 120 116" aria-hidden="true"><path fill="currentColor" d="M117.87,220h27.4v-8.85h-17.91v-82.3h17.91v-8.85h-27.4v100ZM194.73,128.85h17.8v82.3h-17.8v8.85h27.4v-100h-27.4v8.85Z"/></svg></span>
-        <input id="q" type="text" placeholder="describe a workflow…" aria-label="describe a workflow" spellcheck="false">
+        <textarea id="q" rows="1" placeholder="describe a workflow…" aria-label="describe a workflow" spellcheck="false"></textarea>
         <button class="send idle" id="send" type="submit" aria-label="draw workflow"></button>
       </div>
     </form>
@@ -736,11 +738,11 @@ const mode = () => board.clientWidth >= 820 ? 'side' : 'sheet';
 function flowArea() {
   const bw = board.clientWidth, bh = board.clientHeight, dh = dock.offsetHeight;
   if (mode() === 'side') {
-    const top = 64, right = flow ? 320 : 16;
-    return { x: 16, y: top, w: bw - 16 - right, h: bh - top - (dh + 32) };
+    const top = 28, right = flow ? 320 : 16;
+    return { x: 16, y: top, w: bw - 16 - right, h: bh - top - (dh + 32 + 44) };
   }
-  const top = 52, ph = flow ? plan.offsetHeight + 8 : 0;
-  return { x: 12, y: top, w: bw - 24, h: bh - top - (dh + 12 + ph + 12) };
+  const top = 20, ph = flow ? plan.offsetHeight + 8 : 0;
+  return { x: 12, y: top, w: bw - 24, h: bh - top - (dh + 12 + ph + 12 + 40) };
 }
 
 function place() {
@@ -1527,7 +1529,10 @@ board.addEventListener('pointermove', e => {
 });
 
 /* ---------- prompt dock ---------- */
-const syncSend = () => sendBtn.classList.toggle('idle', !input.value.trim());
+const grow = () => { input.style.height = '20px'; input.style.height = Math.min(84, input.scrollHeight) + 'px'; };
+const syncSend = () => { sendBtn.classList.toggle('idle', !input.value.trim()); grow(); };
+new ResizeObserver(() => app.style.setProperty('--dockh', dock.offsetHeight + 'px')).observe(dock);
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); dock.requestSubmit(); } });
 input.addEventListener('input', syncSend);
 dock.addEventListener('submit', e => {
   e.preventDefault();
@@ -1573,7 +1578,7 @@ function typeText(text, done) {
   for (const ch of text) {
     const k = i++;
     t += 34 + ((k * 37) % 29) + (ch === ' ' ? 22 : 0) + (ch === ',' ? 180 : 0);
-    laterD(() => { input.value = text.slice(0, k + 1); syncSend(); input.scrollLeft = input.scrollWidth; }, t);
+    laterD(() => { input.value = text.slice(0, k + 1); syncSend(); }, t);
   }
   laterD(() => { typing = false; done(); }, t + 380);
 }
@@ -1594,7 +1599,6 @@ function demoRun() {
     setAttached(ex.img);
     laterD(() => typeText(ex.prompt, () => press(sendBtn, () => {
       field.classList.remove('typing');
-      input.scrollLeft = 0;
       const dur = build(ex.prompt, { img: ex.img });
       laterD(() => sayMilo('<b>milo</b>: want a close-up of the leather too? it shows the material better.', 2600), dur + 600);
       laterD(() => press(editBtn, () => {
