@@ -1027,7 +1027,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 
 /* ================================================================ looks
-   built-in presets from AI Producer v4; Starkey is a Brand Kit from v15 */
+   built-in presets from AI Producer v4; Anqi is a Brand Kit from v15 */
 const PRESETS={
   capsule:{name:'Capsule',ink:'#1A1A1A',paper:'#F5F5F0',alt:'#1A1A1A',accent:'#E85D4E',support:'#C9D96B',chips:['#F2CF4A','#B497F5','#8FD6C4','#C9D96B'],
     words:['Bold ideas, neatly packed.','It all starts as one thought.','Performance indicators.','The best time to plant a tree was twenty years ago. The second best time is','At a glance'],
@@ -1047,7 +1047,7 @@ const PRESETS={
 };
 const ORDER=['capsule','slate','momentum','jolt','blockframe'];
 Object.entries(PRESETS).forEach(([k,p])=>{p.key=k;p.kind='preset';});
-const STARKEY={key:'kit:starkey',kind:'kit',name:'Starkey',site:'starkey.com',ink:'#1E3A32',paper:'#F7F5F1',alt:'#1E3A32',accent:'#D2F53C',support:'#8B7A6B',
+const ANQI={key:'kit:anqi',kind:'kit',name:'Anqi',site:'anqiwang.framer.website',ink:'#1E3A32',paper:'#F7F5F1',alt:'#1E3A32',accent:'#D2F53C',support:'#8B7A6B',
   chips:['#D2F53C','#DCCFC0','#89B1F1','#EDCF61'],words:['Spend less time on ops.','One thought at a time.','What actually moved','Say it once, say it clearly','By the numbers'],
   disp:'Fraunces',lbl:'Space Grotesk',style:'warm editorial — outlined pills with a solid offset shadow, hard cuts, no idle motion',pace:16,fx:['zoom','kara','chap','frame','end','quote','lower']};
 const LIB=[['zoom','Zoom Punch','on emphasis','camera'],['kara','Karaoke Pop','on captions','text'],['chap','Chapter Card','between topics','text'],
@@ -1521,7 +1521,7 @@ if(FOCUS) app.classList.add('focus');
 
 /* ================================================================ journey states: each step's starting point */
 function makeCopy(){ const d=clone(PRESETS.capsule); d.key='kit:capsule-copy'; d.kind='kit'; d.name='Capsule copy'; d.from='Capsule'; d.fx=d.fx.concat('kara'); d.pace=10; return d; }
-function resetAll(){ closeSheet(); $('#refPop').classList.add('hide'); S.applied=null; S.ref=null; S.note=''; S.kits=[clone(STARKEY)]; S.pick='capsule'; S.edit=false; S.draft=null;
+function resetAll(){ closeSheet(); $('#refPop').classList.add('hide'); S.applied=null; S.ref=null; S.note=''; S.kits=[clone(ANQI)]; S.pick='capsule'; S.edit=false; S.draft=null;
   S.tab='identity'; S.filter='all'; S.role=null; resetEditor(); go('home'); paintHome(); $('#toast').classList.remove('on'); closeSwap(); $('#clipTip').classList.remove('on'); }
 const SETUP={
   1:()=>resetAll(),
